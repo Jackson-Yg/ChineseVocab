@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Từ Vựng Tiếng Trung — Pinyin &amp; Đoán Từ Đục Lỗ</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .hanzi-font {
+      font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    }
+    .hanzi-passage {
+      font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+      line-height: 2.15;
+      letter-spacing: 0.02em;
+    }
+    .option-btn {
+      transition: transform 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+    .blank-slot {
+      display: inline;
+      margin: 0 1px;
+      font-family: 'Inter', sans-serif;
+      white-space: nowrap;
+    }
+    .blank-num {
+      font-size: 0.76em;
+      font-weight: 700;
+      color: #475569;
+      margin-right: 1px;
+    }
+    .blank-line {
+      display: inline-block;
+      min-width: 2.1em;
+      border-bottom: 2px solid #334155;
+      text-align: center;
+      line-height: 1.15;
+      padding: 0 3px 1px 3px;
+      transition: all 0.2s ease;
+    }
+    .blank-line.revealed {
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 700;
+      color: #047857;
+      border-bottom-color: #10b981;
+      background-color: #ecfdf5;
+      border-radius: 4px 4px 0 0;
+      min-width: 1.45em;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col items-center p-4 sm:p-6">
+  <main class="w-full max-w-3xl my-auto">
+
+    <!-- ==================== SHARED TOP BAR ==================== -->
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2.5">
+        <button
+          id="hub_logoBtn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center font-bold hanzi-font text-lg shadow-sm transition shrink-0"
+          title="Về trang chủ"
+        >
+          中
+        </button>
+        <div>
+          <h1 id="hub_headerTitle" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            Ôn Tập Từ Vựng Tiếng Trung
+          </h1>
+          <p id="hub_headerSubtitle" class="text-xs text-slate-500">Chọn chế độ luyện tập phù hợp với bạn</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="hub_backHomeBtn"
+          type="button"
+          class="hidden inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition"
+        >
+          ← Trang chủ
+        </button>
+        <button
+          id="hub_toggleApiDrawerBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition shadow-xs"
+        >
+          <span id="hub_apiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="hub_apiStatusLabel">Cài đặt Gemini AI</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== SHARED MULTI-PROVIDER AI DRAWER ==================== -->
+    <section id="hub_apiDrawer" class="hidden mb-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs sm:text-sm font-bold text-slate-900">Cài đặt AI API (Hỗ trợ nhiều nguồn &amp; tự động xoay vòng model)</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">Thêm 1 hoặc nhiều nguồn (Gemini, Groq, OpenRouter, DeepSeek, OpenAI...). Hết lượt nguồn/model này tự nhảy sang nguồn/model kế tiếp.</p>
+        </div>
+        <button id="hub_closeApiDrawerBtn" type="button" class="text-xs text-slate-400 hover:text-slate-700 font-medium">
+          Đóng
+        </button>
+      </div>
+
+      <!-- Model Selection Mode (Auto vs Manual) -->
+      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-800">Chế độ chọn Model AI</span>
+          <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 gap-0.5">
+            <button id="hub_modeAutoBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition">
+              Tự động xoay vòng
+            </button>
+            <button id="hub_modeManualBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition">
+              Tự chọn model
+            </button>
+          </div>
+        </div>
+        <p id="hub_modeDesc" class="text-[11px] text-slate-500">
+          Hệ thống tự gọi lần lượt các model và tự đổi ngay nếu bị lỗi, hết lượt hoặc phản hồi quá chậm (&gt;22s).
+        </p>
+        <div id="hub_manualModelBox" class="hidden space-y-1.5 pt-1">
+          <label for="hub_manualModelSelect" class="block text-[11px] font-semibold text-slate-700">Chọn 1 model cố định để gọi trực tiếp:</label>
+          <select id="hub_manualModelSelect" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-mono text-slate-800 outline-none focus:border-slate-900"></select>
+        </div>
+      </div>
+
+      <!-- Saved Providers List -->
+      <div id="hub_providerList" class="space-y-2.5"></div>
+
+      <!-- Status Banner -->
+      <div id="hub_providerStatus" class="hidden text-[11px] rounded-xl px-3 py-2 border"></div>
+
+      <!-- Quick Presets -->
+      <div class="pt-3 border-t border-slate-100 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="hub_formTitle" class="text-xs font-bold text-slate-800">Thêm nguồn AI mới</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="gemini" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">+ Gemini</button>
+            <button type="button" data-preset="groq" class="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-semibold transition">+ Groq</button>
+            <button type="button" data-preset="openrouter" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">+ OpenRouter</button>
+            <button type="button" data-preset="deepseek" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">+ DeepSeek</button>
+            <button type="button" data-preset="custom" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition">+ OpenAI / HF / Khác</button>
+          </div>
+        </div>
+
+        <!-- Compact Provider Form -->
+        <form id="hub_providerForm" class="space-y-2.5 bg-slate-50/80 border border-slate-200 rounded-xl p-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="hub_fName" class="block text-[11px] font-medium text-slate-600 mb-1">Tên nguồn</label>
+              <input id="hub_fName" type="text" required placeholder="VD: Google Gemini / GroqCloud" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-slate-900" />
+            </div>
+            <div>
+              <label for="hub_fProtocol" class="block text-[11px] font-medium text-slate-600 mb-1">Giao thức API</label>
+              <select id="hub_fProtocol" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-slate-900">
+                <option value="gemini">Google Gemini (Native)</option>
+                <option value="openai">OpenAI Compatible (Groq / OpenRouter / DeepSeek / HF / OpenAI)</option>
+              </select>
+            </div>
+            <div>
+              <label for="hub_fApiKey" class="block text-[11px] font-medium text-slate-600 mb-1">API Key (lưu cục bộ trên máy bạn)</label>
+              <div class="flex gap-1.5">
+                <input id="hub_fApiKey" type="password" required autocomplete="off" placeholder="Dán API Key..." class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono outline-none focus:border-slate-900" />
+                <button id="hub_toggleKeyVisibilityBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-medium text-slate-600 shrink-0">Hiện</button>
+              </div>
+            </div>
+            <div>
+              <label for="hub_fBaseUrl" class="block text-[11px] font-medium text-slate-600 mb-1">Base URL (HTTPS)</label>
+              <input id="hub_fBaseUrl" type="url" required placeholder="https://..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono outline-none focus:border-slate-900" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="hub_fModels" class="text-[11px] font-medium text-slate-600">Danh sách model xoay vòng (cách nhau bằng dấu phẩy)</label>
+              <button id="hub_formScanBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline">Quét tự động từ Key</button>
+            </div>
+            <input id="hub_fModels" type="text" required placeholder="gemini-3.5-flash-lite, gemini-2.5-flash, ..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono outline-none focus:border-slate-900" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button id="hub_cancelEditBtn" type="button" class="hidden px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600">Hủy sửa</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Lưu nguồn AI</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ==================== 0. HUB HOME VIEW ==================== -->
+    <!-- ================================================================== -->
+    <div id="hub_homeView" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <!-- Mode Card 1: Trả từ vựng Pinyin -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-5 hover:border-slate-300 transition">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-xs">
+              Py
+            </span>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              Trắc nghiệm 4 đáp án
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-lg font-bold text-slate-900">Trả từ vựng Pinyin</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Hiển thị đúng <strong>Pinyin</strong> để bạn chọn nghĩa tiếng Việt, đối chiếu chữ Hán + Pinyin câu trước ngay đầu câu sau. Hỗ trợ dán danh sách bất kỳ, kho 113 từ mẫu và chế độ làm tiếp từ ngẫu nhiên.
+            </p>
+          </div>
+        </div>
+        <button
+          id="hub_openPinyinBtn"
+          type="button"
+          class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition"
+        >
+          Vào Trả từ vựng Pinyin
+        </button>
+      </article>
+
+      <!-- Mode Card 2: Trả từ vựng đoán từ -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 flex flex-col justify-between gap-5 hover:border-amber-300 transition">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold hanzi-font text-xl shadow-xs">
+              填
+            </span>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              Điền 1 chữ Hán (HSK 6–9)
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-lg font-bold text-slate-900">Trả từ vựng đoán từ</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Dạng bài <strong>填写恰当的汉字</strong>: làm đề đục 10 lỗ ngẫu nhiên trình độ HSK 6–9, hoặc dán danh sách từ của bạn để AI viết bài bao quát hết từ, giữ nguyên phần từ gốc và đục đúng 1 chữ Hán mỗi từ.
+            </p>
+          </div>
+        </div>
+        <button
+          id="hub_openClozeBtn"
+          type="button"
+          class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm transition"
+        >
+          Vào Trả từ vựng đoán từ
+        </button>
+      </article>
+
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- ==================== 1. MODULE PINYIN QUIZ ==================== -->
+    <!-- ================================================================== -->
+    <div id="p_moduleRoot" class="hidden w-full max-w-xl mx-auto bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+
+      <!-- PINYIN INPUT VIEW -->
+      <div id="p_inputView">
+        <header class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight">Trả Từ Vựng Pinyin</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Dán danh sách từ vựng bất kỳ để bắt đầu kiểm tra</p>
+          </div>
+          <span id="p_savedBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">Đã lưu nháp</span>
+        </header>
+
+        <section class="p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="p_vocabInput" class="text-sm font-semibold text-slate-800">Danh sách từ vựng</label>
+            <div class="flex items-center gap-2">
+              <button id="p_loadSampleBtn" type="button" class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                Dán 113 từ mẫu
+              </button>
+              <button id="p_clearInputBtn" type="button" class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-medium transition">
+                Xóa trắng
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="p_vocabInput"
+            rows="7"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 p-3.5 text-sm text-slate-800 leading-relaxed outline-none transition"
+            placeholder="Hỗ trợ 2 cách nhập:&#10;1) Dán trực tiếp chữ Hán (cách nhau bằng dấu phẩy hoặc xuống dòng):&#10;脉搏，俘虏，寒暄，迸发...&#10;&#10;2) Dán đầy đủ (Chữ Hán - Pinyin - Nghĩa Việt) hoặc copy từ Excel/Sheets:&#10;斟酌 - zhēn zhuó - cân nhắc, xem xét kỹ"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span id="p_parseSummary">Chưa có từ nào được nhập</span>
+            <span class="text-slate-400">Tự động lọc từ trùng</span>
+          </div>
+
+          <div id="p_inputErrorBox" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed"></div>
+
+          <button
+            id="p_startQuizBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+          >
+            <span id="p_startBtnText">Bắt đầu làm Quiz</span>
+          </button>
+        </section>
+      </div>
+
+      <!-- PINYIN QUIZ VIEW -->
+      <div id="p_quizView" class="hidden">
+        <header class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-2">
+            <span id="p_progressBadge" class="font-semibold tracking-tight">Câu 1 / 1</span>
+            <span id="p_sourceBadge" class="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">Danh sách của bạn</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-medium">Đúng: <span id="p_correctCount">0</span></span>
+            <span class="text-rose-400 font-medium">Sai: <span id="p_wrongCount">0</span></span>
+            <button id="p_restartBtn" type="button" class="text-xs px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-white font-medium transition">
+              Làm lại
+            </button>
+            <button id="p_exitToInputBtn" type="button" class="text-xs px-2.5 py-1 rounded-md bg-rose-600/80 hover:bg-rose-600 text-white font-medium transition">
+              Thoát
+            </button>
+          </div>
+        </header>
+
+        <section class="p-5 sm:p-7 space-y-5">
+          <div id="p_prevAnswerBox" class="hidden px-3.5 py-2.5 rounded-xl border text-sm font-medium flex items-center justify-between gap-2">
+            <span id="p_prevAnswerText"></span>
+            <span id="p_prevResultBadge" class="text-xs font-semibold px-2 py-0.5 rounded-md shrink-0"></span>
+          </div>
+
+          <div id="p_activeQuestionArea" class="space-y-5">
+            <div class="py-4 px-5 rounded-xl bg-slate-100 border border-slate-200 text-center">
+              <p id="p_questionPrompt" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-wide select-all"></p>
+            </div>
+            <div id="p_optionsContainer" class="space-y-2.5"></div>
+          </div>
+
+          <div id="p_endOfListArea" class="hidden py-5 px-4 rounded-xl bg-amber-50 border border-amber-200 text-center space-y-4">
+            <div class="space-y-1">
+              <p class="text-base font-bold text-amber-950">Đã hết danh sách từ vựng của bạn!</p>
+              <p id="p_endStatsText" class="text-sm text-amber-800"></p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+              <button id="p_continueRandomBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                Làm tiếp từ ngẫu nhiên
+              </button>
+              <button id="p_resetToInputBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold transition">
+                Quay lại nhập danh sách mới
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Phím tắt: A, B, C, D hoặc 1, 2, 3, 4</span>
+          <span id="p_remainingText"></span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- ==================== 2. MODULE CLOZE (ĐOÁN TỪ) ==================== -->
+    <!-- ================================================================== -->
+    <div id="c_moduleRoot" class="hidden space-y-4">
+
+      <!-- CLOZE HOME VIEW -->
+      <div id="c_homeView" class="space-y-4">
+        <div id="c_homeErrorBox" class="hidden px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed"></div>
+
+        <!-- Mode 1: Free Random Practice -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-900 text-white">
+                  Mục 1
+                </span>
+                <span class="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                  HSK 6–9 • Đúng 10 lỗ
+                </span>
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Trả từ tự do (Bài đục lỗ ngẫu nhiên)</h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg">
+                Tạo một đoạn văn bản trình độ HSK 6–9 ngẫu nhiên gồm đúng 10 ô trống (mỗi ô 1 chữ Hán). Chỉ hiện đề để bạn tự làm ra giấy, xong bấm <strong>Hiện đáp án</strong> để dò.
+              </p>
+            </div>
+
+            <button
+              id="c_startRandomBtn"
+              type="button"
+              class="sm:w-auto w-full shrink-0 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+            >
+              <span>Tạo đề ngẫu nhiên</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Mode 2: Custom Vocab List -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-600 text-white">
+                Mục 2
+              </span>
+              <h2 class="text-base font-bold text-slate-900">Luyện theo danh sách từ vựng</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="c_loadSampleListBtn"
+                type="button"
+                class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition"
+              >
+                Dán mẫu thử (8 từ)
+              </button>
+              <button
+                id="c_clearListBtn"
+                type="button"
+                class="text-xs px-2.5 py-1 rounded-md bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-medium transition"
+              >
+                Xóa trắng
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-4">
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Dán danh sách từ cần ôn (từ ghép, thành ngữ hoặc chữ Hán đơn lẻ). AI sẽ viết một bài văn bao quát <strong>hết toàn bộ từ</strong>, giữ nguyên phần từ gốc và chỉ đục đúng <strong>1 chữ Hán</strong> mỗi từ (với chữ đơn như <span class="hanzi-font font-semibold text-slate-800">磕</span>, AI tự ghép cụm rồi đục đúng chữ đó).
+            </p>
+
+            <textarea
+              id="c_vocabInput"
+              rows="5"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 p-3.5 text-sm text-slate-800 leading-relaxed outline-none transition hanzi-font"
+              placeholder="Ví dụ:&#10;刻舟求剑，潜移默化，含蓄，束缚，磕，迸发，斟酌，权衡利弊&#10;(Cách nhau bằng dấu phẩy, dấu chấm phẩy, xuống dòng hoặc khoảng trắng)"
+            ></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="c_vocabCountSummary" class="text-slate-500">Chưa nhập từ nào</span>
+              <div class="flex items-center gap-1.5">
+                <label for="c_batchSizeSelect" class="text-slate-500">Mỗi bài:</label>
+                <select id="c_batchSizeSelect" class="rounded-md border border-slate-300 bg-white px-2 py-0.5 text-xs font-medium text-slate-700 outline-none focus:border-slate-900">
+                  <option value="15">15 từ / bài</option>
+                  <option value="20" selected>20 từ / bài (Chuẩn)</option>
+                  <option value="25">25 từ / bài</option>
+                  <option value="30">30 từ / bài</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              id="c_startCustomBtn"
+              type="button"
+              class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm transition flex items-center justify-center gap-2"
+            >
+              <span>Tạo bài đục lỗ từ danh sách này</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- CLOZE LOADING VIEW -->
+      <div id="c_loadingView" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-10 text-center space-y-4">
+        <div class="w-10 h-10 mx-auto rounded-full border-slate-200 border-t-slate-900 spinner" style="border-width: 3px;"></div>
+        <div class="space-y-1">
+          <p id="c_loadingTitle" class="text-sm font-bold text-slate-900">AI đang biên soạn đoạn văn đục lỗ...</p>
+          <p id="c_loadingSubtitle" class="text-xs text-slate-500">Đang chọn ngữ cảnh tự nhiên và khóa đáp án 1 chữ Hán cho từng ô trống</p>
+        </div>
+      </div>
+
+      <!-- CLOZE EXERCISE VIEW -->
+      <div id="c_exerciseView" class="hidden space-y-4">
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+
+          <header class="px-5 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="c_modeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-700 text-slate-100">
+                  Trả từ tự do
+                </span>
+                <span id="c_levelBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-600/30 text-emerald-300 border border-emerald-500/40">
+                  HSK 6–9
+                </span>
+                <span id="c_sourceOriginBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-white/10 text-slate-300">
+                  Đề mẫu
+                </span>
+              </div>
+              <h2 id="c_passageTitle" class="text-base sm:text-lg font-bold hanzi-font tracking-wide"></h2>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                id="c_fontDecBtn"
+                type="button"
+                title="Thu nhỏ chữ"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition"
+              >
+                A-
+              </button>
+              <button
+                id="c_fontIncBtn"
+                type="button"
+                title="Phóng to chữ"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition"
+              >
+                A+
+              </button>
+              <button
+                id="c_backToClozeMenuBtn"
+                type="button"
+                class="ml-1 px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-medium text-white transition"
+              >
+                Đổi mục
+              </button>
+            </div>
+          </header>
+
+          <!-- Large-list Part Navigation Bar (auto-shown when list > batchSize) -->
+          <div id="c_batchNavBar" class="hidden px-5 sm:px-7 py-2.5 bg-amber-50/90 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-amber-950 font-semibold">
+              <span id="c_batchProgressLabel">Phần 1 / 1 (Từ 1–20 / 20)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="c_prevBatchBtn" type="button" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed text-amber-900 font-semibold transition">
+                ← Phần trước
+              </button>
+              <select id="c_batchJumpSelect" class="rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-medium text-amber-950 outline-none"></select>
+              <button id="c_nextBatchBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold transition">
+                Phần tiếp theo →
+              </button>
+            </div>
+          </div>
+
+          <div class="px-5 sm:px-7 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span><strong>Đề bài:</strong> 填写恰当的汉字 — Điền đúng <strong>1 chữ Hán</strong> vào mỗi ô trống (tự làm ra giấy rồi bấm Hiện đáp án).</span>
+            <span id="c_blankCountBadge" class="font-semibold text-slate-800">10 ô trống</span>
+          </div>
+
+          <div id="c_passageContainer" class="px-5 sm:px-8 py-6 sm:py-7 hanzi-passage text-slate-900 space-y-4 text-lg"></div>
+
+          <div class="px-5 sm:px-7 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button
+              id="c_toggleAnswerBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-xs"
+            >
+              Hiện đáp án
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="c_bottomNextBatchBtn"
+                type="button"
+                class="hidden px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm transition shadow-xs"
+              >
+                Phần tiếp theo →
+              </button>
+              <button
+                id="c_regenerateSameListBtn"
+                type="button"
+                class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-xs sm:text-sm transition"
+              >
+                Đổi bài khác (cùng phần này)
+              </button>
+              <button
+                id="c_nextRandomBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition"
+              >
+                Làm bài ngẫu nhiên khác
+              </button>
+              <button
+                id="c_bottomClozeHomeBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm transition"
+              >
+                Nhập danh sách mới
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <div id="c_exerciseErrorBox" class="hidden px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed"></div>
+
+        <!-- ANSWER SHEET -->
+        <section id="c_answerSheet" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-emerald-950">Bảng đáp án chi tiết</h3>
+            <span class="text-xs text-emerald-700">Đáp án cũng đã được điền trực tiếp vào đoạn văn phía trên</span>
+          </div>
+
+          <div id="c_quickAnswerGrid" class="p-4 sm:p-5 border-b border-slate-100 grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+          <div class="divide-y divide-slate-100" id="c_detailedAnswerList"></div>
+        </section>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // SHARED STORAGE, GEMINI API & NAVIGATION
+    // =========================================================================
+    const STORAGE_KEY_API = "cn_quiz_gemini_key_v1";
+    const STORAGE_KEY_MODELS = "cn_quiz_gemini_models_v1";
+    const STORAGE_KEY_PROVIDERS = "cn_hub_ai_providers_v2";
+    const STORAGE_KEY_PINYIN_INPUT = "cn_quiz_draft_input_v1";
+    const STORAGE_KEY_CLOZE_DRAFT = "cn_cloze_vocab_draft_v1";
+
+    const PROVIDER_PRESETS = {
+      gemini: {
+        name: "Google Gemini",
+        protocol: "gemini",
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+        models: [
+          "gemini-3.5-flash-lite",
+          "gemini-3.8-flash",
+          "gemini-3-flash-preview",
+          "gemini-2.5-flash",
+          "gemini-2.5-flash-lite",
+          "gemini-2.5-pro",
+          "gemini-2.0-flash"
+        ]
+      },
+      groq: {
+        name: "GroqCloud",
+        protocol: "openai",
+        baseUrl: "https://api.groq.com/openai/v1",
+        models: [
+          "qwen/qwen3-32b",
+          "llama-3.3-70b-versatile",
+          "llama-3.1-8b-instant"
+        ]
+      },
+      openrouter: {
+        name: "OpenRouter",
+        protocol: "openai",
+        baseUrl: "https://openrouter.ai/api/v1",
+        models: [
+          "openrouter/free",
+          "deepseek/deepseek-chat-v3-0324:free",
+          "qwen/qwen3-235b-a22b:free"
+        ]
+      },
+      deepseek: {
+        name: "DeepSeek",
+        protocol: "openai",
+        baseUrl: "https://api.deepseek.com/v1",
+        models: [
+          "deepseek-chat",
+          "deepseek-reasoner"
+        ]
+      },
+      custom: {
+        name: "OpenAI / HuggingFace / Custom",
+        protocol: "openai",
+        baseUrl: "https://router.huggingface.co/v1",
+        models: [
+          "Qwen/Qwen2.5-72B-Instruct"
+        ]
+      }
+    };
+
+    const STORAGE_KEY_AI_MODE = "cn_hub_ai_mode_v1";
+    let aiProviders = [];
+    let editingProviderId = null;
+    let lastUsedModelLabel = "";
+    let aiSelectionMode = "auto"; // "auto" | "manual"
+    let selectedManualModelKey = ""; // `${provId}::${model}`
+    const modelCooldownUntil = new Map(); // `${provId}::${model}` -> ts
+    const modelUnsupportedSet = new Set(); // `${provId}::${model}`
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key) || ""; } catch { return ""; }
+    }
+    function safeSetStorage(key, val) {
+      try {
+        if (typeof val === "string" && val.length > 1500000) return;
+        localStorage.setItem(key, val);
+      } catch {}
+    }
+
+    function makeId(prefix = "p") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseModelListStr(str) {
+      return Array.from(
+        new Set(
+          String(str || "")
+            .split(/[,\n\r;]+/)
+            .map(s => s.trim())
+            .filter(Boolean)
+        )
+      );
+    }
+
+    function hasAnyAIProvider() {
+      return aiProviders.some(p => p.apiKey && p.models && p.models.length > 0);
+    }
+
+    function loadProviders() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_PROVIDERS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            aiProviders = parsed.filter(p => p && p.apiKey);
+            return;
+          }
+        }
+      } catch {}
+
+      // Auto-migrate legacy Gemini key from previous version seamlessly
+      const legacyKey = safeGetStorage(STORAGE_KEY_API).trim();
+      if (legacyKey) {
+        let legacyModels = [...PROVIDER_PRESETS.gemini.models];
+        try {
+          const mRaw = safeGetStorage(STORAGE_KEY_MODELS);
+          if (mRaw) {
+            const mArr = JSON.parse(mRaw);
+            if (Array.isArray(mArr) && mArr.length > 0) legacyModels = mArr;
+          }
+        } catch {}
+        aiProviders = [{
+          id: makeId("prov"),
+          name: "Google Gemini",
+          protocol: "gemini",
+          baseUrl: PROVIDER_PRESETS.gemini.baseUrl,
+          apiKey: legacyKey,
+          models: legacyModels
+        }];
+        saveProviders();
+      }
+    }
+
+    function loadAiSelectionMode() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_AI_MODE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.mode === "auto" || parsed.mode === "manual")) {
+            aiSelectionMode = parsed.mode;
+            selectedManualModelKey = String(parsed.selectedKey || "");
+          }
+        }
+      } catch {}
+    }
+
+    function saveAiSelectionMode() {
+      safeSetStorage(STORAGE_KEY_AI_MODE, JSON.stringify({
+        mode: aiSelectionMode,
+        selectedKey: selectedManualModelKey
+      }));
+      updateModelModeUI();
+      updateApiIndicator();
+    }
+
+    function getAllModelOptions() {
+      const list = [];
+      for (const prov of aiProviders) {
+        if (!prov.apiKey || !Array.isArray(prov.models)) continue;
+        for (const model of prov.models) {
+          list.push({ prov, model, key: `${prov.id}::${model}` });
+        }
+      }
+      return list;
+    }
+
+    function saveProviders() {
+      safeSetStorage(STORAGE_KEY_PROVIDERS, JSON.stringify(aiProviders));
+      syncManualModelDropdown();
+      updateModelModeUI();
+      updateApiIndicator();
+      renderProviderList();
+    }
+
+    function safeParseJSON(rawText) {
+      let text = String(rawText || "").trim();
+      // Strip reasoning <think>...</think> blocks from Qwen3 / DeepSeek-R1 models
+      text = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      text = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+      try {
+        return JSON.parse(text);
+      } catch {
+        const objStart = text.indexOf("{");
+        const objEnd = text.lastIndexOf("}");
+        const arrStart = text.indexOf("[");
+        const arrEnd = text.lastIndexOf("]");
+        let sliced = "";
+        if (arrStart !== -1 && (objStart === -1 || arrStart < objStart) && arrEnd > arrStart) {
+          sliced = text.slice(arrStart, arrEnd + 1);
+        } else if (objStart !== -1 && objEnd > objStart) {
+          sliced = text.slice(objStart, objEnd + 1);
+        }
+        if (sliced) {
+          try {
+            return JSON.parse(sliced);
+          } catch {
+            return JSON.parse(sliced.replace(/,\s*([}\]])/g, "$1"));
+          }
+        }
+        throw new Error("Phản hồi AI không phải JSON hợp lệ.");
+      }
+    }
+
+    function rankDiscoveredModel(name, protocol) {
+      const n = name.toLowerCase();
+      if (protocol === "gemini") {
+        if (n.includes("gemini-3.8-flash")) return 10;
+        if (n.includes("gemini-3.5-flash")) return 12;
+        if (n.includes("gemini-3-flash")) return 15;
+        if (n.includes("gemini-2.5-flash-lite")) return 22;
+        if (n.includes("gemini-2.5-flash")) return 20;
+        if (n.includes("gemini-3") && n.includes("pro")) return 25;
+        if (n.includes("gemini-2.5-pro")) return 28;
+        if (n.includes("gemini-2.0-flash")) return 32;
+        if (n.startsWith("gemini-")) return 40;
+        if (n.startsWith("gemma-3-27b")) return 50;
+        return 70;
+      }
+      if (n.includes(":free")) return 10;
+      if (n.includes("qwen3") || n.includes("qwen-2.5") || n.includes("qwen2.5")) return 15;
+      if (n.includes("deepseek-chat") || n.includes("deepseek-v3")) return 18;
+      if (n.includes("llama-3.3-70b")) return 20;
+      if (n.includes("gpt-4o") || n.includes("gpt-4.1")) return 22;
+      if (n.includes("gemini")) return 24;
+      if (n.includes("claude")) return 26;
+      return 50;
+    }
+
+    async function fetchProviderModelList(protocol, baseUrl, apiKey) {
+      const cleanBase = String(baseUrl || "").replace(/\/+$/, "");
+      if (!cleanBase || !apiKey) throw new Error("Cần nhập đầy đủ Base URL và API Key.");
+
+      if (protocol === "gemini") {
+        const res = await fetch(`${cleanBase}/models`, {
+          headers: { "x-goog-api-key": apiKey }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        const excludeRe = /(embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisection|learnlm|nano|image-generation|live|native-audio)/i;
+        const found = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => String(m.name || "").replace(/^models\//, "").trim())
+          .filter(id => id && !excludeRe.test(id) && /^(gemini-|gemma-)/i.test(id));
+        return Array.from(new Set(found)).sort((a, b) => rankDiscoveredModel(a, "gemini") - rankDiscoveredModel(b, "gemini")).slice(0, 14);
+      } else {
+        const res = await fetch(`${cleanBase}/models`, {
+          headers: { "Authorization": `Bearer ${apiKey}` }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || data?.message || `HTTP ${res.status}`);
+        const excludeRe = /(whisper|tts|audio|embed|moderation|guard|dall-e|flux|image|vision-preview|speech|transcribe|rerank)/i;
+        const found = (data.data || [])
+          .map(m => String(m.id || "").trim())
+          .filter(id => id && !excludeRe.test(id));
+        return Array.from(new Set(found)).sort((a, b) => rankDiscoveredModel(a, "openai") - rankDiscoveredModel(b, "openai")).slice(0, 12);
+      }
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          const tErr = new Error(`Quá thời gian phản hồi (${Math.round(timeoutMs / 1000)}s)`);
+          tErr.status = 408;
+          throw tErr;
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callSingleModelRequest(prov, model, promptText, responseSchema, temperature, timeoutMs = 24000) {
+      const cleanBase = String(prov.baseUrl || "").replace(/\/+$/, "");
+
+      if (prov.protocol === "gemini") {
+        const endpoint = `${cleanBase}/models/${encodeURIComponent(model)}:generateContent`;
+        const isGemma = /^gemma-/i.test(model);
+        const genConfig = { temperature, maxOutputTokens: 8192 };
+        if (!isGemma) {
+          genConfig.responseMimeType = "application/json";
+          if (responseSchema) genConfig.responseSchema = responseSchema;
+        }
+        const res = await fetchWithTimeout(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": prov.apiKey
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: genConfig
+          })
+        }, timeoutMs);
+        if (!res.ok) {
+          let detail = "";
+          try { detail = (await res.json())?.error?.message || ""; } catch {}
+          const err = new Error(`(${res.status}) ${detail || "Lỗi Gemini API"}`);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+        if (!rawText.trim()) throw new Error("Nội dung trả về trống.");
+        return safeParseJSON(rawText);
+      } else {
+        const endpoint = cleanBase.endsWith("/chat/completions") ? cleanBase : `${cleanBase}/chat/completions`;
+        const isHF = /huggingface\.co/i.test(cleanBase);
+        const sysMsg = "You are a strict JSON generator. Return ONLY valid raw JSON matching the user's requested structure, with no markdown code fences or extra commentary.";
+
+        const makeReq = async (useJsonFormat) => {
+          const body = {
+            model,
+            messages: [
+              { role: "system", content: sysMsg },
+              { role: "user", content: promptText }
+            ],
+            temperature,
+            max_tokens: 4096
+          };
+          if (useJsonFormat && !isHF && responseSchema?.type === "OBJECT") {
+            body.response_format = { type: "json_object" };
+          }
+          return fetchWithTimeout(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${prov.apiKey}`
+            },
+            body: JSON.stringify(body)
+          }, timeoutMs);
+        };
+
+        let res = await makeReq(true);
+        if (res.status === 400) {
+          // Some OpenAI-compatible models reject response_format; retry once without it
+          res = await makeReq(false);
+        }
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const j = await res.json();
+            detail = j?.error?.message || j?.message || "";
+          } catch {}
+          const err = new Error(`(${res.status}) ${detail || "Lỗi API"}`);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        const rawText = data?.choices?.[0]?.message?.content || "";
+        if (!rawText.trim()) throw new Error("Nội dung trả về trống.");
+        return safeParseJSON(rawText);
+      }
+    }
+
+    async function callGeminiStructured(promptText, responseSchema, temperature = 0.75, onProgress = null) {
+      if (!hasAnyAIProvider()) throw new Error("Chưa cấu hình nguồn AI API nào.");
+
+      // Manual mode: call ONLY the user-selected model directly (no waiting through 20 models)
+      if (aiSelectionMode === "manual") {
+        const allOpts = getAllModelOptions();
+        const picked = allOpts.find(x => x.key === selectedManualModelKey) || allOpts[0];
+        if (!picked) throw new Error("Chưa có model nào được chọn trong chế độ thủ công.");
+        if (typeof onProgress === "function") onProgress(`${picked.prov.name} · ${picked.model}`);
+        try {
+          const parsed = await callSingleModelRequest(picked.prov, picked.model, promptText, responseSchema, temperature, 45000);
+          lastUsedModelLabel = `${picked.prov.name} · ${picked.model}`;
+          renderProviderList();
+          return parsed;
+        } catch (err) {
+          throw new Error(`[${picked.prov.name} / ${picked.model}] ${err.message} (Bạn có thể đổi model khác hoặc chuyển sang "Tự động xoay vòng")`);
+        }
+      }
+
+      // Auto mode: rotate through healthy models first with 22s per-model timeout
+      const now = Date.now();
+      const healthyQueue = [];
+      const coolingQueue = [];
+
+      for (const prov of aiProviders) {
+        if (!prov.apiKey || !Array.isArray(prov.models)) continue;
+        for (const model of prov.models) {
+          const key = `${prov.id}::${model}`;
+          if (modelUnsupportedSet.has(key)) continue;
+          if ((modelCooldownUntil.get(key) || 0) > now) {
+            coolingQueue.push({ prov, model, key });
+          } else {
+            healthyQueue.push({ prov, model, key });
+          }
+        }
+      }
+
+      const candidates = healthyQueue.length > 0 ? [...healthyQueue, ...coolingQueue] : coolingQueue;
+      if (candidates.length === 0) {
+        modelUnsupportedSet.clear();
+        for (const prov of aiProviders) {
+          for (const model of (prov.models || [])) {
+            candidates.push({ prov, model, key: `${prov.id}::${model}` });
+          }
+        }
+      }
+
+      let lastErr = "Không thể kết nối tới bất kỳ model AI nào.";
+
+      for (const { prov, model, key } of candidates) {
+        if (typeof onProgress === "function") onProgress(`${prov.name} · ${model}`);
+        try {
+          const parsed = await callSingleModelRequest(prov, model, promptText, responseSchema, temperature, 22000);
+          lastUsedModelLabel = `${prov.name} · ${model}`;
+          renderProviderList();
+          return parsed;
+        } catch (err) {
+          if (err.status === 429 || err.status === 408) {
+            modelCooldownUntil.set(key, Date.now() + 90000);
+          } else if (err.status === 404) {
+            modelUnsupportedSet.add(key);
+          }
+          lastErr = `[${prov.name} / ${model}] ${err.message}`;
+        }
+      }
+
+      renderProviderList();
+      throw new Error(lastErr);
+    }
+
+    // Hub DOM & Navigation
+    let activeModule = "home";
+    const hub_homeView = document.getElementById("hub_homeView");
+    const p_moduleRoot = document.getElementById("p_moduleRoot");
+    const c_moduleRoot = document.getElementById("c_moduleRoot");
+    const hub_backHomeBtn = document.getElementById("hub_backHomeBtn");
+    const hub_headerTitle = document.getElementById("hub_headerTitle");
+    const hub_headerSubtitle = document.getElementById("hub_headerSubtitle");
+    const hub_apiDrawer = document.getElementById("hub_apiDrawer");
+    const hub_apiDot = document.getElementById("hub_apiDot");
+    const hub_apiStatusLabel = document.getElementById("hub_apiStatusLabel");
+    const hub_providerList = document.getElementById("hub_providerList");
+    const hub_providerStatus = document.getElementById("hub_providerStatus");
+    const hub_formTitle = document.getElementById("hub_formTitle");
+    const hub_fName = document.getElementById("hub_fName");
+    const hub_fProtocol = document.getElementById("hub_fProtocol");
+    const hub_fApiKey = document.getElementById("hub_fApiKey");
+    const hub_fBaseUrl = document.getElementById("hub_fBaseUrl");
+    const hub_fModels = document.getElementById("hub_fModels");
+    const hub_cancelEditBtn = document.getElementById("hub_cancelEditBtn");
+    const hub_modeAutoBtn = document.getElementById("hub_modeAutoBtn");
+    const hub_modeManualBtn = document.getElementById("hub_modeManualBtn");
+    const hub_modeDesc = document.getElementById("hub_modeDesc");
+    const hub_manualModelBox = document.getElementById("hub_manualModelBox");
+    const hub_manualModelSelect = document.getElementById("hub_manualModelSelect");
+
+    function showProviderStatus(msg, isError = false) {
+      hub_providerStatus.textContent = msg;
+      hub_providerStatus.className = isError
+        ? "text-[11px] rounded-xl px-3 py-2 border text-rose-700 bg-rose-50 border-rose-200"
+        : "text-[11px] rounded-xl px-3 py-2 border text-emerald-700 bg-emerald-50 border-emerald-200";
+      hub_providerStatus.classList.remove("hidden");
+    }
+
+    function syncManualModelDropdown() {
+      if (!hub_manualModelSelect) return;
+      const allOpts = getAllModelOptions();
+      if (allOpts.length === 0) {
+        hub_manualModelSelect.innerHTML = `<option value="">-- Chưa có model nào --</option>`;
+        selectedManualModelKey = "";
+        return;
+      }
+      if (!allOpts.some(x => x.key === selectedManualModelKey)) {
+        selectedManualModelKey = allOpts[0].key;
+      }
+      hub_manualModelSelect.innerHTML = aiProviders
+        .filter(p => p.apiKey && Array.isArray(p.models) && p.models.length > 0)
+        .map(p => {
+          const optsHtml = p.models.map(m => {
+            const k = `${p.id}::${m}`;
+            const sel = k === selectedManualModelKey ? " selected" : "";
+            return `<option value="${escapeHTML(k)}"${sel}>${escapeHTML(m)}</option>`;
+          }).join("");
+          return `<optgroup label="${escapeHTML(p.name)}">${optsHtml}</optgroup>`;
+        }).join("");
+    }
+
+    function updateModelModeUI() {
+      if (!hub_modeAutoBtn || !hub_modeManualBtn) return;
+      const isManual = aiSelectionMode === "manual";
+      hub_modeAutoBtn.className = !isManual
+        ? "px-2.5 py-1 rounded-md text-[11px] font-semibold transition bg-slate-900 text-white shadow-xs"
+        : "px-2.5 py-1 rounded-md text-[11px] font-semibold transition text-slate-600 hover:text-slate-900";
+      hub_modeManualBtn.className = isManual
+        ? "px-2.5 py-1 rounded-md text-[11px] font-semibold transition bg-slate-900 text-white shadow-xs"
+        : "px-2.5 py-1 rounded-md text-[11px] font-semibold transition text-slate-600 hover:text-slate-900";
+      hub_manualModelBox.classList.toggle("hidden", !isManual);
+      hub_modeDesc.textContent = isManual
+        ? "Gọi thẳng 1 model bạn chọn bên dưới (không mất thời gian thử qua các model khác)."
+        : "Hệ thống tự gọi lần lượt các model và tự đổi ngay nếu bị lỗi, hết lượt hoặc phản hồi quá chậm (>22s).";
+    }
+
+    function updateApiIndicator() {
+      const allOpts = getAllModelOptions();
+      if (aiProviders.length > 0 && allOpts.length > 0) {
+        hub_apiDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        if (aiSelectionMode === "manual") {
+          const picked = allOpts.find(x => x.key === selectedManualModelKey) || allOpts[0];
+          const shortModel = picked.model.length > 22 ? picked.model.slice(0, 21) + "…" : picked.model;
+          hub_apiStatusLabel.textContent = `Model: ${shortModel}`;
+        } else {
+          hub_apiStatusLabel.textContent = `AI Tự động (${aiProviders.length} nguồn • ${allOpts.length} model)`;
+        }
+      } else {
+        hub_apiDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        hub_apiStatusLabel.textContent = "Cài đặt AI API";
+      }
+    }
+
+    function fillProviderPreset(presetKey) {
+      const p = PROVIDER_PRESETS[presetKey] || PROVIDER_PRESETS.gemini;
+      editingProviderId = null;
+      hub_formTitle.textContent = `Thêm nguồn: ${p.name}`;
+      hub_cancelEditBtn.classList.add("hidden");
+      hub_fName.value = p.name;
+      hub_fProtocol.value = p.protocol;
+      hub_fBaseUrl.value = p.baseUrl;
+      hub_fModels.value = p.models.join(", ");
+      hub_fApiKey.value = "";
+      hub_fApiKey.focus();
+    }
+
+    function resetProviderForm() {
+      editingProviderId = null;
+      hub_formTitle.textContent = "Thêm nguồn AI mới";
+      hub_cancelEditBtn.classList.add("hidden");
+      hub_fName.value = PROVIDER_PRESETS.gemini.name;
+      hub_fProtocol.value = "gemini";
+      hub_fBaseUrl.value = PROVIDER_PRESETS.gemini.baseUrl;
+      hub_fModels.value = PROVIDER_PRESETS.gemini.models.join(", ");
+      hub_fApiKey.value = "";
+    }
+
+    function renderProviderList() {
+      if (!hub_providerList) return;
+      if (aiProviders.length === 0) {
+        hub_providerList.innerHTML = `<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 text-center">Chưa có nguồn AI nào. Chọn 1 nút mẫu bên dưới (Gemini, Groq, OpenRouter, DeepSeek...) rồi dán API Key để lưu.</div>`;
+        return;
+      }
+
+      const now = Date.now();
+      hub_providerList.innerHTML = aiProviders.map((prov, idx) => {
+        const chips = (prov.models || []).map(m => {
+          const k = `${prov.id}::${m}`;
+          const isCool = (modelCooldownUntil.get(k) || 0) > now;
+          const isLast = lastUsedModelLabel === `${prov.name} · ${m}`;
+          const cls = isLast
+            ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-semibold"
+            : isCool
+              ? "bg-amber-50 border-amber-200 text-amber-700 line-through opacity-75"
+              : "bg-slate-100 border-slate-200 text-slate-700";
+          return `<span class="px-1.5 py-0.5 rounded border text-[10px] font-mono ${cls}">${escapeHTML(m)}</span>`;
+        }).join("");
+
+        return `
+          <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${idx === 0 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"}">
+                  ${idx === 0 ? "Ưu tiên 1" : `Dự phòng ${idx}`}
+                </span>
+                <span class="text-xs font-bold text-slate-900">${escapeHTML(prov.name)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${prov.protocol === "gemini" ? "Gemini" : "OpenAI-compat"}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${idx > 0 ? `<button type="button" data-prov-top="${prov.id}" class="text-[11px] px-2 py-0.5 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-600">Lên đầu</button>` : ""}
+                <button type="button" data-prov-scan="${prov.id}" class="text-[11px] px-2 py-0.5 rounded-md border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium">Quét model</button>
+                <button type="button" data-prov-edit="${prov.id}" class="text-[11px] px-2 py-0.5 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-600">Sửa</button>
+                <button type="button" data-prov-del="${prov.id}" class="text-[11px] px-2 py-0.5 rounded-md border border-rose-200 hover:bg-rose-50 text-rose-600">Xóa</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">${chips}</div>
+          </div>
+        `;
+      }).join("");
+
+      hub_providerList.querySelectorAll("[data-prov-top]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = aiProviders.findIndex(x => x.id === btn.dataset.provTop);
+          if (i > 0) {
+            const [item] = aiProviders.splice(i, 1);
+            aiProviders.unshift(item);
+            saveProviders();
+          }
+        });
+      });
+
+      hub_providerList.querySelectorAll("[data-prov-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = aiProviders.find(x => x.id === btn.dataset.provEdit);
+          if (!p) return;
+          editingProviderId = p.id;
+          hub_formTitle.textContent = `Đang sửa: ${p.name}`;
+          hub_cancelEditBtn.classList.remove("hidden");
+          hub_fName.value = p.name;
+          hub_fProtocol.value = p.protocol;
+          hub_fBaseUrl.value = p.baseUrl;
+          hub_fApiKey.value = p.apiKey;
+          hub_fModels.value = (p.models || []).join(", ");
+          hub_fName.focus();
+        });
+      });
+
+      hub_providerList.querySelectorAll("[data-prov-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          aiProviders = aiProviders.filter(x => x.id !== btn.dataset.provDel);
+          if (editingProviderId === btn.dataset.provDel) resetProviderForm();
+          saveProviders();
+          showProviderStatus("Đã xóa nguồn AI.");
+        });
+      });
+
+      hub_providerList.querySelectorAll("[data-prov-scan]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const p = aiProviders.find(x => x.id === btn.dataset.provScan);
+          if (!p) return;
+          btn.disabled = true;
+          btn.textContent = "Đang quét...";
+          try {
+            const list = await fetchProviderModelList(p.protocol, p.baseUrl, p.apiKey);
+            if (list.length === 0) throw new Error("Không tìm thấy model văn bản phù hợp.");
+            p.models = list;
+            saveProviders();
+            showProviderStatus(`Đã quét và nạp ${list.length} model cho ${p.name}.`);
+          } catch (err) {
+            showProviderStatus(`Quét model ${p.name} thất bại: ${err.message}`, true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Quét model";
+          }
+        });
+      });
+    }
+
+    function navigateToModule(mod) {
+      activeModule = mod;
+      hub_homeView.classList.toggle("hidden", mod !== "home");
+      p_moduleRoot.classList.toggle("hidden", mod !== "pinyin");
+      c_moduleRoot.classList.toggle("hidden", mod !== "cloze");
+      hub_backHomeBtn.classList.toggle("hidden", mod === "home");
+
+      if (mod === "home") {
+        hub_headerTitle.textContent = "Ôn Tập Từ Vựng Tiếng Trung";
+        hub_headerSubtitle.textContent = "Chọn chế độ luyện tập phù hợp với bạn";
+      } else if (mod === "pinyin") {
+        hub_headerTitle.textContent = "Trả Từ Vựng Pinyin";
+        hub_headerSubtitle.textContent = "Trắc nghiệm Pinyin → Nghĩa tiếng Việt";
+      } else if (mod === "cloze") {
+        hub_headerTitle.textContent = "Trả Từ Vựng Đoán Từ (填写恰当的汉字)";
+        hub_headerSubtitle.textContent = "Điền 1 chữ Hán • HSK 6–9 & theo danh sách từ";
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("hub_logoBtn").addEventListener("click", () => navigateToModule("home"));
+    hub_backHomeBtn.addEventListener("click", () => navigateToModule("home"));
+    document.getElementById("hub_openPinyinBtn").addEventListener("click", () => navigateToModule("pinyin"));
+    document.getElementById("hub_openClozeBtn").addEventListener("click", () => {
+      c_showView("home");
+      navigateToModule("cloze");
+    });
+
+    document.getElementById("hub_toggleApiDrawerBtn").addEventListener("click", () => {
+      hub_apiDrawer.classList.toggle("hidden");
+    });
+    document.getElementById("hub_closeApiDrawerBtn").addEventListener("click", () => {
+      hub_apiDrawer.classList.add("hidden");
+    });
+    document.getElementById("hub_toggleKeyVisibilityBtn").addEventListener("click", (e) => {
+      const isPass = hub_fApiKey.type === "password";
+      hub_fApiKey.type = isPass ? "text" : "password";
+      e.target.textContent = isPass ? "Ẩn" : "Hiện";
+    });
+    hub_cancelEditBtn.addEventListener("click", resetProviderForm);
+
+    hub_modeAutoBtn.addEventListener("click", () => {
+      aiSelectionMode = "auto";
+      saveAiSelectionMode();
+    });
+    hub_modeManualBtn.addEventListener("click", () => {
+      aiSelectionMode = "manual";
+      syncManualModelDropdown();
+      saveAiSelectionMode();
+    });
+    hub_manualModelSelect.addEventListener("change", () => {
+      selectedManualModelKey = hub_manualModelSelect.value;
+      saveAiSelectionMode();
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => fillProviderPreset(btn.dataset.preset));
+    });
+
+    document.getElementById("hub_formScanBtn").addEventListener("click", async (e) => {
+      const btn = e.target;
+      btn.disabled = true;
+      btn.textContent = "Đang quét...";
+      try {
+        const list = await fetchProviderModelList(hub_fProtocol.value, hub_fBaseUrl.value.trim(), hub_fApiKey.value.trim());
+        if (list.length === 0) throw new Error("Không tìm thấy model văn bản phù hợp.");
+        hub_fModels.value = list.join(", ");
+        showProviderStatus(`Đã tìm thấy ${list.length} model khả dụng. Bấm "Lưu nguồn AI" để áp dụng.`);
+      } catch (err) {
+        showProviderStatus(`Quét model thất bại: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Quét tự động từ Key";
+      }
+    });
+
+    document.getElementById("hub_providerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = hub_fName.value.trim();
+      const protocol = hub_fProtocol.value;
+      const baseUrl = hub_fBaseUrl.value.trim();
+      const apiKey = hub_fApiKey.value.trim();
+      const models = parseModelListStr(hub_fModels.value);
+
+      if (!name || !baseUrl || !apiKey || models.length === 0) {
+        showProviderStatus("Vui lòng nhập đầy đủ Tên nguồn, Base URL, API Key và ít nhất 1 Model.", true);
+        return;
+      }
+
+      if (editingProviderId) {
+        const idx = aiProviders.findIndex(x => x.id === editingProviderId);
+        if (idx >= 0) {
+          aiProviders[idx] = { ...aiProviders[idx], name, protocol, baseUrl, apiKey, models };
+        }
+        showProviderStatus(`Đã cập nhật nguồn ${name} (${models.length} model).`);
+      } else {
+        aiProviders.push({ id: makeId("prov"), name, protocol, baseUrl, apiKey, models });
+        showProviderStatus(`Đã thêm nguồn ${name} (${models.length} model) vào danh sách xoay vòng.`);
+      }
+
+      modelCooldownUntil.clear();
+      modelUnsupportedSet.clear();
+      saveProviders();
+      resetProviderForm();
+    });
+
+    // =========================================================================
+    // MODULE 1: TRẢ TỪ VỰNG PINYIN
+    // =========================================================================
+    const BUILTIN_VOCAB = [
+      { hanzi: "脉搏", pinyin: "mài bó", vi: "mạch đập, nhịp đập" },
+      { hanzi: "俘虏", pinyin: "fú lǔ", vi: "tù binh; bắt làm tù binh" },
+      { hanzi: "寒暄", pinyin: "hán xuān", vi: "hàn huyên, hỏi thăm xã giao" },
+      { hanzi: "迸发", pinyin: "bèng fā", vi: "bùng phát, bắn ra, phun ra" },
+      { hanzi: "膨胀", pinyin: "péng zhàng", vi: "phình to, giãn nở, lạm phát" },
+      { hanzi: "镶嵌", pinyin: "xiāng qiàn", vi: "khảm, nạm, gắn vào" },
+      { hanzi: "取缔", pinyin: "qǔ dì", vi: "nghiêm cấm, dẹp bỏ, thu hồi giấy phép" },
+      { hanzi: "气魄", pinyin: "qì pò", vi: "khí phách, dũng khí" },
+      { hanzi: "勘探", pinyin: "kān tàn", vi: "thăm dò, khảo sát địa chất" },
+      { hanzi: "追悼", pinyin: "zhuī dào", vi: "truy điệu, tưởng niệm người đã khuất" },
+      { hanzi: "体裁", pinyin: "tǐ cái", vi: "thể tài, thể loại văn học" },
+      { hanzi: "豪迈", pinyin: "háo mài", vi: "hào hùng, phóng khoáng, khí phách" },
+      { hanzi: "序言", pinyin: "xù yán", vi: "lời tựa, lời nói đầu" },
+      { hanzi: "堤坝", pinyin: "dī bà", vi: "đê đập, bờ đê" },
+      { hanzi: "炉灶", pinyin: "lú zào", vi: "bếp lò" },
+      { hanzi: "稠密", pinyin: "chóu mì", vi: "dày đặc, đông đúc" },
+      { hanzi: "据悉", pinyin: "jù xī", vi: "được biết, theo tin đã đưa" },
+      { hanzi: "丘陵", pinyin: "qiū líng", vi: "vùng gò đồi, đồi núi thấp" },
+      { hanzi: "宁肯", pinyin: "nìng kěn", vi: "thà rằng, thà... còn hơn" },
+      { hanzi: "调剂", pinyin: "tiáo jì", vi: "điều tiết, pha chế, cân đối" },
+      { hanzi: "磨合", pinyin: "mó hé", vi: "chạy rà, mài giũa để ăn khớp" },
+      { hanzi: "衔接", pinyin: "xián jiē", vi: "nối tiếp, gắn kết, ăn khớp" },
+      { hanzi: "检讨", pinyin: "jiǎn tǎo", vi: "kiểm điểm, tự phê bình" },
+      { hanzi: "杜绝", pinyin: "dù jué", vi: "ngăn chặn triệt để, chấm dứt hoàn toàn" },
+      { hanzi: "实惠", pinyin: "shí huì", vi: "thiết thực, có lợi ích thực tế, giá hời" },
+      { hanzi: "势必", pinyin: "shì bì", vi: "tất yếu sẽ, chắc chắn sẽ" },
+      { hanzi: "哆嗦", pinyin: "duō suo", vi: "run rẩy, run lập cập" },
+      { hanzi: "衣裳", pinyin: "yī shang", vi: "quần áo, y phục" },
+      { hanzi: "剪彩", pinyin: "jiǎn cǎi", vi: "cắt băng khánh thành" },
+      { hanzi: "荤菜", pinyin: "hūn cài", vi: "món mặn (có thịt, cá)" },
+      { hanzi: "洽谈", pinyin: "qià tán", vi: "đàm phán, thương lượng, bàn bạc" },
+      { hanzi: "诧异", pinyin: "chà yì", vi: "kinh ngạc, ngạc nhiên" },
+      { hanzi: "章程", pinyin: "zhāng chéng", vi: "điều lệ, quy chế, chương trình" },
+      { hanzi: "椭圆", pinyin: "tuǒ yuán", vi: "hình bầu dục, hình elip" },
+      { hanzi: "着重", pinyin: "zhuó zhòng", vi: "chú trọng, nhấn mạnh" },
+      { hanzi: "伶俐", pinyin: "líng lì", vi: "lanh lợi, thông minh, hoạt bát" },
+      { hanzi: "淋漓", pinyin: "lín lí", vi: "đầm đìa, ướt sũng; thống khoái" },
+      { hanzi: "姑且", pinyin: "gū qiě", vi: "tạm thời, hãy cứ" },
+      { hanzi: "衬托", pinyin: "chèn tuō", vi: "làm nền, tôn lên, phụ họa" },
+      { hanzi: "装卸", pinyin: "zhuāng xiè", vi: "bốc dỡ, xếp dỡ hàng hóa" },
+      { hanzi: "随即", pinyin: "suí jí", vi: "ngay sau đó, lập tức" },
+      { hanzi: "冰雹", pinyin: "bīng báo", vi: "mưa đá" },
+      { hanzi: "靠拢", pinyin: "kào lǒng", vi: "xích lại gần, áp sát, nghiêng về" },
+      { hanzi: "俯视", pinyin: "fǔ shì", vi: "nhìn xuống từ trên cao" },
+      { hanzi: "唾弃", pinyin: "tuò qì", vi: "khinh bỉ, ruồng bỏ, phỉ nhổ" },
+      { hanzi: "部署", pinyin: "bù shǔ", vi: "bố trí, sắp xếp, triển khai" },
+      { hanzi: "琢磨", pinyin: "zuó mo", vi: "nghiền ngẫm, suy nghĩ kỹ" },
+      { hanzi: "熨斗", pinyin: "yùn dǒu", vi: "bàn là, bàn ủi" },
+      { hanzi: "酝酿", pinyin: "yùn niàng", vi: "ủ men; ấp ủ, bàn bạc chuẩn bị" },
+      { hanzi: "糟蹋", pinyin: "zāo tà", vi: "lãng phí, phá hoại, chà đạp" },
+      { hanzi: "捍卫", pinyin: "hàn wèi", vi: "bảo vệ, giữ vững" },
+      { hanzi: "诽谤", pinyin: "fěi bàng", vi: "phỉ báng, vu khống, nói xấu" },
+      { hanzi: "遭殃", pinyin: "zāo yāng", vi: "gặp tai họa, chịu vạ" },
+      { hanzi: "敛财", pinyin: "liǎn cái", vi: "vơ vét tiền của bất chính" },
+      { hanzi: "壅塞", pinyin: "yōng sè", vi: "tắc nghẽn, ứ đọng" },
+      { hanzi: "派遣", pinyin: "pài qiǎn", vi: "cử đi, phái đi" },
+      { hanzi: "庄重", pinyin: "zhuāng zhòng", vi: "trang trọng, nghiêm trang" },
+      { hanzi: "迁徙", pinyin: "qiān xǐ", vi: "di cư, di chuyển chỗ ở" },
+      { hanzi: "静谧", pinyin: "jìng mì", vi: "tĩnh mịch, yên tĩnh" },
+      { hanzi: "践踏", pinyin: "jiàn tà", vi: "chà đạp, giẫm đạp" },
+      { hanzi: "咀嚼", pinyin: "jǔ jué", vi: "nhai kỹ; nghiền ngẫm" },
+      { hanzi: "喧嚷", pinyin: "xuān rǎng", vi: "ồn ào, huyên náo, la ó" },
+      { hanzi: "歌颂", pinyin: "gē sòng", vi: "ca ngợi, ca tụng" },
+      { hanzi: "诵经", pinyin: "sòng jīng", vi: "tụng kinh" },
+      { hanzi: "盗窃", pinyin: "dào qiè", vi: "trộm cắp, ăn cắp" },
+      { hanzi: "致辞", pinyin: "zhì cí", vi: "phát biểu, đọc diễn văn" },
+      { hanzi: "悬殊", pinyin: "xuán shū", vi: "chênh lệch lớn, cách biệt quá xa" },
+      { hanzi: "淡水", pinyin: "dàn shuǐ", vi: "nước ngọt (không mặn)" },
+      { hanzi: "杠杆", pinyin: "gàng gǎn", vi: "đòn bẩy" },
+      { hanzi: "栏目", pinyin: "lán mù", vi: "chuyên mục (báo chí, truyền hình)" },
+      { hanzi: "生疏", pinyin: "shēng shū", vi: "lạ lẫm, không quen, mai một" },
+      { hanzi: "阵容", pinyin: "zhèn róng", vi: "đội hình, lực lượng tham gia" },
+      { hanzi: "饲养", pinyin: "sì yǎng", vi: "chăn nuôi, nuôi dưỡng động vật" },
+      { hanzi: "范畴", pinyin: "fàn chóu", vi: "phạm trù" },
+      { hanzi: "譬如", pinyin: "pì rú", vi: "ví dụ như, chẳng hạn như" },
+      { hanzi: "腹泻", pinyin: "fù xiè", vi: "tiêu chảy, đau bụng đi ngoài" },
+      { hanzi: "溶解", pinyin: "róng jiě", vi: "hòa tan, tan ra" },
+      { hanzi: "窥探", pinyin: "kuī tàn", vi: "dòm ngó, dò xét, rình mò" },
+      { hanzi: "潜伏", pinyin: "qián fú", vi: "ẩn náu, tiềm ẩn, ủ bệnh" },
+      { hanzi: "烘托", pinyin: "hōng tuō", vi: "làm nổi bật, tôn lên" },
+      { hanzi: "历练", pinyin: "lì liàn", vi: "rèn luyện, trải nghiệm thực tế" },
+      { hanzi: "吞噬", pinyin: "tūn shì", vi: "nuốt chửng, thôn tính" },
+      { hanzi: "枢纽", pinyin: "shū niǔ", vi: "đầu mối, trung tâm kết nối, then chốt" },
+      { hanzi: "根株", pinyin: "gēn zhū", vi: "gốc rễ, cội nguồn" },
+      { hanzi: "争端", pinyin: "zhēng duān", vi: "tranh chấp, mâu thuẫn" },
+      { hanzi: "请柬", pinyin: "qǐng jiǎn", vi: "thiệp mời, giấy mời" },
+      { hanzi: "仲裁", pinyin: "zhòng cái", vi: "trọng tài, phân xử" },
+      { hanzi: "晾晒", pinyin: "liàng shài", vi: "phơi phóng, phơi khô" },
+      { hanzi: "放哨", pinyin: "fàng shào", vi: "gác, canh gác" },
+      { hanzi: "花哨", pinyin: "huā shao", vi: "sặc sỡ, lòe loẹt, màu mè" },
+      { hanzi: "吁请", pinyin: "yù qǐng", vi: "kêu gọi, khẩn cầu" },
+      { hanzi: "胸膛", pinyin: "xiōng táng", vi: "lồng ngực, bầu ngực" },
+      { hanzi: "辫子", pinyin: "biàn zi", vi: "bím tóc, đuôi sam" },
+      { hanzi: "鞭子", pinyin: "biān zi", vi: "cái roi" },
+      { hanzi: "掀起", pinyin: "xiān qǐ", vi: "dấy lên, mở ra, lật lên" },
+      { hanzi: "征兆", pinyin: "zhēng zhào", vi: "điềm báo, triệu chứng, dấu hiệu" },
+      { hanzi: "劈", pinyin: "pī", vi: "bổ, chẻ, sét đánh" },
+      { hanzi: "叼", pinyin: "diāo", vi: "ngậm (trong miệng, mỏ)" },
+      { hanzi: "拄拐杖", pinyin: "zhǔ guǎi zhàng", vi: "chống gậy, chống nạng" },
+      { hanzi: "桑拿浴", pinyin: "sāng ná yù", vi: "tắm hơi, xông hơi" },
+      { hanzi: "现成饭", pinyin: "xiàn chéng fàn", vi: "cơm dọn sẵn, thành quả có sẵn" },
+      { hanzi: "功利心", pinyin: "gōng lì xīn", vi: "tâm lý vụ lợi, hám lợi" },
+      { hanzi: "贫富悬殊", pinyin: "pín fù xuán shū", vi: "chênh lệch giàu nghèo quá lớn" },
+      { hanzi: "气急败坏", pinyin: "qì jí bài huài", vi: "tức giận cuống cuồng, mất bình tĩnh" },
+      { hanzi: "感慨系之", pinyin: "gǎn kǎi xì zhī", vi: "vô cùng cảm khái, xúc động sâu sắc" },
+      { hanzi: "无病呻吟", pinyin: "wú bìng shēn yín", vi: "không bệnh mà rên, làm bộ làm tịch" },
+      { hanzi: "盛情难却", pinyin: "shèng qíng nán què", vi: "thịnh tình khó từ chối" },
+      { hanzi: "声势浩大", pinyin: "shēng shì hào dà", vi: "thanh thế rầm rộ, quy mô lớn" },
+      { hanzi: "甚感诧异", pinyin: "shèn gǎn chà yì", vi: "cảm thấy vô cùng kinh ngạc" },
+      { hanzi: "力求完美", pinyin: "lì qiú wán měi", vi: "cố gắng đạt tới sự hoàn mỹ" },
+      { hanzi: "费尽周折", pinyin: "fèi jìn zhōu zhé", vi: "tốn bao công sức, nhiều trắc trở" },
+      { hanzi: "权衡利弊", pinyin: "quán héng lì bì", vi: "cân nhắc thiệt hơn, đắn đo lợi hại" },
+      { hanzi: "铿锵有力", pinyin: "kēng qiāng yǒu lì", vi: "đanh thép, vang dội, đầy thuyết phục" }
+    ];
+
+    const BONUS_VOCAB = [
+      { hanzi: "斟酌", pinyin: "zhēn zhuó", vi: "cân nhắc, xem xét kỹ lưỡng" },
+      { hanzi: "敷衍", pinyin: "fū yǎn", vi: "qua loa, đại khái, đối phó" },
+      { hanzi: "妥协", pinyin: "tuǒ xié", vi: "thỏa hiệp, nhượng bộ" },
+      { hanzi: "弥补", pinyin: "mí bǔ", vi: "bù đắp, khắc phục" },
+      { hanzi: "蕴含", pinyin: "yùn hán", vi: "hàm chứa, bao hàm" },
+      { hanzi: "抵制", pinyin: "dǐ zhì", vi: "tẩy chay, chống lại" },
+      { hanzi: "徘徊", pinyin: "pái huái", vi: "đi đi lại lại, lưỡng lự, do dự" },
+      { hanzi: "琐碎", pinyin: "suǒ suì", vi: "vụn vặt, lặt vặt" },
+      { hanzi: "匮乏", pinyin: "kuì fá", vi: "thiếu thốn, khan hiếm" },
+      { hanzi: "沧桑", pinyin: "cāng sāng", vi: "tang thương, biến đổi thăng trầm" },
+      { hanzi: "屹立", pinyin: "yì lì", vi: "sừng sững, đứng vững" },
+      { hanzi: "蔓延", pinyin: "màn yán", vi: "lan rộng, lan tràn" },
+      { hanzi: "遏制", pinyin: "è zhì", vi: "kiềm chế, ngăn chặn" },
+      { hanzi: "苛刻", pinyin: "kē kè", vi: "khắt khe, hà khắc" },
+      { hanzi: "恬静", pinyin: "tián jìng", vi: "yên bình, tĩnh lặng" },
+      { hanzi: "喧嚣", pinyin: "xuān xiāo", vi: "ồn ào, náo nhiệt" },
+      { hanzi: "璀璨", pinyin: "cuǐ càn", vi: "rực rỡ, chói lọi" },
+      { hanzi: "狼狈", pinyin: "láng bèi", vi: "nhếch nhác, thảm hại, bối rối" },
+      { hanzi: "尴尬", pinyin: "gān gà", vi: "ngượng ngùng, lúng túng" },
+      { hanzi: "侥幸", pinyin: "jiǎo xìng", vi: "ăn may, may mắn ngẫu nhiên" },
+      { hanzi: "崭露头角", pinyin: "zhǎn lù tóu jiǎo", vi: "bắt đầu bộc lộ tài năng" },
+      { hanzi: "循序渐进", pinyin: "xún xù jiàn jìn", vi: "tiến hành từng bước theo trình tự" },
+      { hanzi: "潜移默化", pinyin: "qián yí mò huà", vi: "mưa dầm thấm lâu, ảnh hưởng âm thầm" },
+      { hanzi: "事半功倍", pinyin: "shì bàn gōng bèi", vi: "làm ít hưởng nhiều, hiệu quả gấp bội" },
+      { hanzi: "迫不及待", pinyin: "pò bù jí dài", vi: "nóng lòng, không thể chờ đợi thêm" },
+      { hanzi: "兴高采烈", pinyin: "xìng gāo cǎi liè", vi: "hớn hở, vui mừng phấn khởi" },
+      { hanzi: "莫名其妙", pinyin: "mò míng qí miào", vi: "không hiểu ra làm sao, kỳ quặc" },
+      { hanzi: "不可思议", pinyin: "bù kě sī yì", vi: "không thể tưởng tượng nổi, kỳ lạ" },
+      { hanzi: "坚持不懈", pinyin: "jiān chí bù xiè", vi: "kiên trì không ngừng nghỉ" },
+      { hanzi: "竭尽全力", pinyin: "jié jìn quán lì", vi: "dốc hết toàn lực" }
+    ];
+
+    const STORAGE_KEY_AI_DICT = "cn_hub_ai_dict_cache_v1";
+    const DICT_MAP = new Map();
+    [...BUILTIN_VOCAB, ...BONUS_VOCAB].forEach(w => DICT_MAP.set(w.hanzi, w));
+
+    function loadAiDictCache() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_AI_DICT);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          arr.forEach(w => {
+            if (w && w.hanzi && w.pinyin && w.vi && !DICT_MAP.has(w.hanzi)) {
+              DICT_MAP.set(w.hanzi, w);
+            }
+          });
+        }
+      } catch {}
+    }
+
+    function saveAiDictCache(newWords) {
+      if (!Array.isArray(newWords) || newWords.length === 0) return;
+      try {
+        let existing = [];
+        const raw = safeGetStorage(STORAGE_KEY_AI_DICT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) existing = parsed;
+        }
+        const merged = new Map();
+        existing.forEach(w => { if (w && w.hanzi) merged.set(w.hanzi, w); });
+        newWords.forEach(w => { if (w && w.hanzi) merged.set(w.hanzi, w); });
+        const arr = Array.from(merged.values()).slice(-15000);
+        safeSetStorage(STORAGE_KEY_AI_DICT, JSON.stringify(arr));
+      } catch {}
+    }
+
+    loadAiDictCache();
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const PINYIN_TRANSLATE_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        items: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              hanzi: { type: "STRING" },
+              pinyin: { type: "STRING" },
+              vi: { type: "STRING" }
+            },
+            required: ["hanzi", "pinyin", "vi"]
+          }
+        }
+      },
+      required: ["items"]
+    };
+
+    let p_activeUserList = [];
+    let p_queue = [];
+    let p_currentIndex = 0;
+    let p_correctCount = 0;
+    let p_wrongCount = 0;
+    let p_prevRecord = null;
+    let p_currentOptions = [];
+    let p_isShowingEndScreen = false;
+
+    const p_inputView = document.getElementById("p_inputView");
+    const p_quizView = document.getElementById("p_quizView");
+    const p_vocabInput = document.getElementById("p_vocabInput");
+    const p_parseSummary = document.getElementById("p_parseSummary");
+    const p_inputErrorBox = document.getElementById("p_inputErrorBox");
+    const p_startQuizBtn = document.getElementById("p_startQuizBtn");
+    const p_startBtnText = document.getElementById("p_startBtnText");
+    const p_savedBadge = document.getElementById("p_savedBadge");
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function p_parseInputText(raw) {
+      const text = raw.trim();
+      if (!text) return { resolved: [], missing: [] };
+
+      const seen = new Set();
+      const resolved = [];
+      const missing = [];
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      for (const line of lines) {
+        const tabParts = line.split("\t").map(p => p.trim()).filter(Boolean);
+        const sepMatch = line.match(/^([^\-|:：]+)\s*[\-|:：]\s*([^\-|:：]+?)(?:\s*[\-|:：]\s*(.+))?$/);
+
+        if (tabParts.length >= 3) {
+          const [hanzi, pinyin, vi] = tabParts;
+          if (!seen.has(hanzi)) {
+            seen.add(hanzi);
+            resolved.push({ hanzi, pinyin, vi });
+          }
+          continue;
+        }
+
+        if (sepMatch && sepMatch[3]) {
+          const hanzi = sepMatch[1].trim();
+          const pinyin = sepMatch[2].trim();
+          const vi = sepMatch[3].trim();
+          if (!seen.has(hanzi)) {
+            seen.add(hanzi);
+            resolved.push({ hanzi, pinyin, vi });
+          }
+          continue;
+        }
+
+        const cleanedLine = line.replace(/^\s*(?:\d+[\.\)、]|[•·\-–—])\s*/, "");
+        const tokens = cleanedLine
+          .split(/[，,、;；\s/]+/)
+          .map(t => t.replace(/^[\d.\)、•·\-–—"'“”‘’《》【】\[\]()（）]+|[。！？!?"'“”‘’《》【】\[\]()（）]+$/g, "").trim())
+          .filter(Boolean);
+        for (const token of tokens) {
+          if (seen.has(token)) continue;
+          seen.add(token);
+          if (DICT_MAP.has(token)) {
+            resolved.push({ ...DICT_MAP.get(token) });
+          } else {
+            missing.push(token);
+          }
+        }
+      }
+      return { resolved, missing };
+    }
+
+    function p_updateInputStatus() {
+      const { resolved, missing } = p_parseInputText(p_vocabInput.value);
+      const totalUnique = resolved.length + missing.length;
+      if (totalUnique === 0) {
+        p_parseSummary.textContent = "Chưa có từ nào được nhập";
+        p_parseSummary.className = "text-xs text-slate-500";
+      } else if (missing.length === 0) {
+        p_parseSummary.textContent = `Nhận diện ${resolved.length} từ hợp lệ (sẵn sàng tạo quiz)`;
+        p_parseSummary.className = "text-xs text-emerald-700 font-medium";
+      } else {
+        p_parseSummary.textContent = `${resolved.length} từ có sẵn nghĩa • ${missing.length} từ mới cần AI hoặc nhập thêm nghĩa`;
+        p_parseSummary.className = "text-xs text-amber-700 font-medium";
+      }
+      p_inputErrorBox.classList.add("hidden");
+    }
+
+    async function p_handleStartQuiz() {
+      const { resolved, missing } = p_parseInputText(p_vocabInput.value);
+      if (resolved.length + missing.length === 0) {
+        p_inputErrorBox.textContent = "Vui lòng dán ít nhất 1 từ vựng vào khung trước khi bắt đầu.";
+        p_inputErrorBox.classList.remove("hidden");
+        return;
+      }
+
+      let finalWords = [...resolved];
+
+      if (missing.length > 0) {
+        if (!hasAnyAIProvider()) {
+          const preview = missing.slice(0, 8).join(", ") + (missing.length > 8 ? "..." : "");
+          hub_apiDrawer.classList.remove("hidden");
+          p_inputErrorBox.innerHTML = `Có <strong>${missing.length} từ mới</strong> chưa có trong từ điển sẵn (${escapeHTML(preview)}). Bạn có thể nhập theo dạng <code>Chữ Hán - Pinyin - Nghĩa Việt</code> hoặc dán Gemini API Key ở mục <strong>Cài đặt Gemini AI</strong> phía trên để tự động dịch.`;
+          p_inputErrorBox.classList.remove("hidden");
+          return;
+        }
+
+        p_startQuizBtn.disabled = true;
+        p_startBtnText.textContent = `Đang tra ${missing.length} từ mới bằng AI...`;
+        p_inputErrorBox.classList.add("hidden");
+
+        try {
+          const extractWordItems = (raw) => {
+            const arr = Array.isArray(raw)
+              ? raw
+              : (Array.isArray(raw?.items) ? raw.items
+                : (Array.isArray(raw?.words) ? raw.words
+                  : (Array.isArray(raw?.data) ? raw.data : null)));
+            if (!arr) return [];
+            return arr
+              .map(x => ({
+                hanzi: String(x?.hanzi || x?.word || x?.chinese || x?.term || "").trim(),
+                pinyin: String(x?.pinyin || x?.py || "").trim(),
+                vi: String(x?.vi || x?.meaning || x?.vietnamese || x?.translation || "").trim()
+              }))
+              .filter(x => x.hanzi && x.pinyin && x.vi);
+          };
+
+          const translateBatch = async (wordsList) => {
+            const prompt = `Hãy dịch ĐẦY ĐỦ tất cả ${wordsList.length} từ tiếng Trung sau sang tiếng Việt.
+Trả về ĐÚNG 1 JSON Object theo cấu trúc:
+{"items": [{"hanzi": "chữ Hán gốc", "pinyin": "pinyin có dấu thanh", "vi": "nghĩa tiếng Việt ngắn gọn, tuyệt đối không chứa chữ Hán hay Pinyin"}]}
+Bắt buộc phải trả về đủ toàn bộ ${wordsList.length} từ trong danh sách, không bỏ sót từ nào:
+${wordsList.map((w, i) => `${i + 1}. ${w}`).join("\n")}`;
+            const rawResp = await callGeminiStructured(prompt, PINYIN_TRANSLATE_SCHEMA, 0.2, (label) => {
+              p_startBtnText.textContent = `Đang tra ${wordsList.length} từ (${label})...`;
+            });
+            return extractWordItems(rawResp);
+          };
+
+          const BATCH_SIZE = 45;
+          const totalBatches = Math.ceil(missing.length / BATCH_SIZE);
+          const translatedMap = new Map();
+          let batchError = null;
+
+          for (let b = 0; b < totalBatches; b++) {
+            const chunk = missing.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
+            const doneSoFar = b * BATCH_SIZE;
+            p_startBtnText.textContent = totalBatches > 1
+              ? `Đang tra lô ${b + 1}/${totalBatches} (${doneSoFar}/${missing.length} từ)...`
+              : `Đang tra ${missing.length} từ mới...`;
+
+            try {
+              const batchRes = await translateBatch(chunk);
+              const batchNew = [];
+              batchRes.forEach(w => {
+                translatedMap.set(w.hanzi, w);
+                DICT_MAP.set(w.hanzi, w);
+                batchNew.push(w);
+              });
+
+              // Retry any words missed within this chunk (up to 1 quick pass)
+              const missedInChunk = chunk.filter(w => !translatedMap.has(w));
+              if (missedInChunk.length > 0 && batchRes.length > 0 && missedInChunk.length <= 20) {
+                try {
+                  const retryItems = await translateBatch(missedInChunk);
+                  retryItems.forEach(w => {
+                    translatedMap.set(w.hanzi, w);
+                    DICT_MAP.set(w.hanzi, w);
+                    batchNew.push(w);
+                  });
+                } catch {}
+              }
+
+              // Persist each finished batch immediately so huge lists (500–1000+ words) resume cleanly
+              if (batchNew.length > 0) saveAiDictCache(batchNew);
+            } catch (err) {
+              batchError = err;
+              break;
+            }
+          }
+
+          const valid = Array.from(translatedMap.values());
+          if (batchError && valid.length === 0) {
+            throw batchError;
+          }
+          if (batchError && valid.length > 0) {
+            throw new Error(`Đã dịch và lưu tạm ${valid.length}/${missing.length} từ mới nhưng dừng ở giữa chừng: ${batchError.message}. Hãy bấm "Bắt đầu làm Quiz" lại để dịch tiếp phần còn lại (không tốn lại lượt cho ${valid.length} từ đã lưu).`);
+          }
+          if (valid.length === 0) {
+            throw new Error(`AI không trả về được nghĩa hợp lệ cho ${missing.length} từ mới. Hãy thử bấm lại hoặc đổi model trong Cài đặt AI API.`);
+          }
+          finalWords = [...finalWords, ...valid];
+        } catch (err) {
+          p_inputErrorBox.textContent = err.message || "Không thể kết nối AI để dịch từ mới.";
+          p_inputErrorBox.classList.remove("hidden");
+          p_startQuizBtn.disabled = false;
+          p_startBtnText.textContent = "Bắt đầu làm Quiz";
+          return;
+        } finally {
+          p_startQuizBtn.disabled = false;
+          p_startBtnText.textContent = "Bắt đầu làm Quiz";
+        }
+      }
+
+      if (finalWords.length === 0) {
+        p_inputErrorBox.textContent = "Không tạo được câu hỏi nào từ danh sách đã nhập.";
+        p_inputErrorBox.classList.remove("hidden");
+        return;
+      }
+
+      p_activeUserList = finalWords;
+      p_startQuizSession();
+    }
+
+    function p_startQuizSession() {
+      p_inputView.classList.add("hidden");
+      p_quizView.classList.remove("hidden");
+      p_queue = shuffle(p_activeUserList).map(item => ({ ...item, isBonus: false }));
+      p_currentIndex = 0;
+      p_correctCount = 0;
+      p_wrongCount = 0;
+      p_prevRecord = null;
+      p_isShowingEndScreen = false;
+      p_renderQuestion();
+    }
+
+    function p_buildOptions(targetItem) {
+      // O(1) random sampling so even 10,000+ word lists stay instant with zero lag
+      const pools = [p_activeUserList, BUILTIN_VOCAB, BONUS_VOCAB];
+      const totalLen = p_activeUserList.length + BUILTIN_VOCAB.length + BONUS_VOCAB.length;
+      const getAt = (idx) => {
+        if (idx < p_activeUserList.length) return p_activeUserList[idx];
+        idx -= p_activeUserList.length;
+        if (idx < BUILTIN_VOCAB.length) return BUILTIN_VOCAB[idx];
+        return BONUS_VOCAB[idx - BUILTIN_VOCAB.length];
+      };
+
+      const distractors = [];
+      const seenVi = new Set([targetItem.vi]);
+      let attempts = 0;
+      while (distractors.length < 3 && attempts < 80 && totalLen > 1) {
+        attempts++;
+        const cand = getAt(Math.floor(Math.random() * totalLen));
+        if (cand && cand.hanzi !== targetItem.hanzi && cand.vi && !seenVi.has(cand.vi)) {
+          seenVi.add(cand.vi);
+          distractors.push(cand);
+        }
+      }
+      if (distractors.length < 3) {
+        for (const pool of pools) {
+          for (const cand of pool) {
+            if (distractors.length >= 3) break;
+            if (cand && cand.hanzi !== targetItem.hanzi && cand.vi && !seenVi.has(cand.vi)) {
+              seenVi.add(cand.vi);
+              distractors.push(cand);
+            }
+          }
+        }
+      }
+      return shuffle([
+        { vi: targetItem.vi, isCorrect: true },
+        ...distractors.map(d => ({ vi: d.vi, isCorrect: false }))
+      ]);
+    }
+
+    function p_renderPrevAnswerBox() {
+      const prevBox = document.getElementById("p_prevAnswerBox");
+      const prevText = document.getElementById("p_prevAnswerText");
+      const prevBadge = document.getElementById("p_prevResultBadge");
+
+      if (p_prevRecord) {
+        prevBox.classList.remove("hidden");
+        prevText.textContent = `[Đáp án câu ${p_prevRecord.qNum}: ${p_prevRecord.hanzi} (${p_prevRecord.pinyin})]`;
+        if (p_prevRecord.isCorrect) {
+          prevBox.className = "px-3.5 py-2.5 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 bg-emerald-50 border-emerald-200 text-emerald-900";
+          prevBadge.textContent = "Đúng";
+          prevBadge.className = "text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-900 shrink-0";
+        } else {
+          prevBox.className = "px-3.5 py-2.5 rounded-xl border text-sm font-medium flex items-center justify-between gap-2 bg-rose-50 border-rose-200 text-rose-900";
+          prevBadge.textContent = "Sai";
+          prevBadge.className = "text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-200 text-rose-900 shrink-0";
+        }
+      } else {
+        prevBox.classList.add("hidden");
+      }
+    }
+
+    function p_renderQuestion() {
+      document.getElementById("p_correctCount").textContent = p_correctCount;
+      document.getElementById("p_wrongCount").textContent = p_wrongCount;
+      p_renderPrevAnswerBox();
+
+      const activeArea = document.getElementById("p_activeQuestionArea");
+      const endArea = document.getElementById("p_endOfListArea");
+      const progressBadge = document.getElementById("p_progressBadge");
+      const sourceBadge = document.getElementById("p_sourceBadge");
+      const remainingText = document.getElementById("p_remainingText");
+
+      if (p_currentIndex >= p_queue.length) {
+        p_isShowingEndScreen = true;
+        activeArea.classList.add("hidden");
+        endArea.classList.remove("hidden");
+        document.getElementById("p_endStatsText").textContent = `Bạn đã hoàn thành ${p_activeUserList.length} từ (${p_correctCount} đúng, ${p_wrongCount} sai).`;
+        remainingText.textContent = "Hoàn thành danh sách";
+        return;
+      }
+
+      p_isShowingEndScreen = false;
+      activeArea.classList.remove("hidden");
+      endArea.classList.add("hidden");
+
+      const item = p_queue[p_currentIndex];
+      const qNum = p_currentIndex + 1;
+      const totalMain = p_activeUserList.length;
+
+      if (!item.isBonus) {
+        progressBadge.textContent = `Câu ${qNum} / ${totalMain}`;
+        sourceBadge.textContent = "Danh sách của bạn";
+        sourceBadge.className = "text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-200";
+        remainingText.textContent = `Còn ${totalMain - qNum} từ trong danh sách`;
+      } else {
+        progressBadge.textContent = `Câu ${qNum}`;
+        sourceBadge.textContent = "Từ bổ sung";
+        sourceBadge.className = "text-xs px-2 py-0.5 rounded-full bg-amber-600 text-white";
+        remainingText.textContent = "Chế độ từ ngẫu nhiên";
+      }
+
+      document.getElementById("p_questionPrompt").textContent = `Pinyin: ${item.pinyin}`;
+
+      p_currentOptions = p_buildOptions(item);
+      const container = document.getElementById("p_optionsContainer");
+      container.innerHTML = "";
+
+      p_currentOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-400 flex items-center gap-3 focus:outline-none focus:ring-2 focus:ring-slate-400";
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${LETTERS[idx]}</span>
+          <span class="text-slate-800 font-medium text-base leading-snug"></span>
+        `;
+        btn.querySelector("span:last-child").textContent = opt.vi;
+        btn.addEventListener("click", () => p_handleSelect(idx));
+        container.appendChild(btn);
+      });
+    }
+
+    function p_handleSelect(optionIndex) {
+      if (p_isShowingEndScreen || optionIndex < 0 || optionIndex >= p_currentOptions.length) return;
+      const item = p_queue[p_currentIndex];
+      const chosen = p_currentOptions[optionIndex];
+
+      if (chosen.isCorrect) p_correctCount++;
+      else p_wrongCount++;
+
+      p_prevRecord = {
+        qNum: p_currentIndex + 1,
+        hanzi: item.hanzi,
+        pinyin: item.pinyin,
+        isCorrect: chosen.isCorrect
+      };
+
+      p_currentIndex++;
+      p_renderQuestion();
+    }
+
+    function p_continueWithRandomBonus() {
+      const askedSet = new Set(p_queue.map(w => w.hanzi));
+      let pool = [...BONUS_VOCAB, ...BUILTIN_VOCAB].filter(w => !askedSet.has(w.hanzi));
+      if (pool.length === 0) pool = [...BONUS_VOCAB];
+      const nextBatch = shuffle(pool).map(item => ({ ...item, isBonus: true }));
+      p_queue = [...p_queue, ...nextBatch];
+      p_renderQuestion();
+    }
+
+    function p_exitToInputView() {
+      p_quizView.classList.add("hidden");
+      p_inputView.classList.remove("hidden");
+      p_updateInputStatus();
+    }
+
+    p_vocabInput.addEventListener("input", () => {
+      safeSetStorage(STORAGE_KEY_PINYIN_INPUT, p_vocabInput.value);
+      p_savedBadge.classList.remove("hidden");
+      p_updateInputStatus();
+    });
+    document.getElementById("p_loadSampleBtn").addEventListener("click", () => {
+      p_vocabInput.value = BUILTIN_VOCAB.map(w => w.hanzi).join("，");
+      safeSetStorage(STORAGE_KEY_PINYIN_INPUT, p_vocabInput.value);
+      p_savedBadge.classList.remove("hidden");
+      p_updateInputStatus();
+    });
+    document.getElementById("p_clearInputBtn").addEventListener("click", () => {
+      p_vocabInput.value = "";
+      safeSetStorage(STORAGE_KEY_PINYIN_INPUT, "");
+      p_savedBadge.classList.add("hidden");
+      p_updateInputStatus();
+    });
+    p_startQuizBtn.addEventListener("click", p_handleStartQuiz);
+    document.getElementById("p_restartBtn").addEventListener("click", p_startQuizSession);
+    document.getElementById("p_exitToInputBtn").addEventListener("click", p_exitToInputView);
+    document.getElementById("p_resetToInputBtn").addEventListener("click", p_exitToInputView);
+    document.getElementById("p_continueRandomBtn").addEventListener("click", p_continueWithRandomBonus);
+
+    document.addEventListener("keydown", (e) => {
+      if (activeModule !== "pinyin" || p_quizView.classList.contains("hidden") || p_isShowingEndScreen) return;
+      if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      const key = e.key.toLowerCase();
+      const map = { "1": 0, "a": 0, "2": 1, "b": 1, "3": 2, "c": 2, "4": 3, "d": 3 };
+      if (key in map) p_handleSelect(map[key]);
+    });
+
+    // =========================================================================
+    // MODULE 2: TRẢ TỪ VỰNG ĐOÁN TỪ (ĐIỀN 1 CHỮ HÁN)
+    // =========================================================================
+    const SAMPLE_CLOZE_LIST_TEXT = "刻舟求剑，潜移默化，含蓄，束缚，磕，迸发，斟酌，权衡利弊";
+
+    const BUILTIN_RANDOM_PASSAGES = [
+      {
+        title: "快速时代里的慢阅读",
+        level: "HSK 6–7",
+        topic: "Đọc sách & Tư duy sâu",
+        passage: "在信息高度碎片化的今天，许多人习惯于浏览标题、刷短视频，这种走马{{1}}花式的阅读看似高效，却往往让人忽略事物的本{{2}}。长期沉溺于浅层刺激，不仅难以构建系统的知识框架，甚{{3}}会逐渐削弱专注力与独立思考的能力。\n真正有价值的阅读，需要读者静下心来反复琢{{4}}。当我们翻开一部经典著作，与作者展开跨越时空的对{{5}}时，思想的碰撞便会在潜移{{6}}化中拓宽我们的精神境界。这并非一朝一{{7}}就能见效的事情，而是日积月累的沉淀。\n因此，面对喧{{8}}的舆论环境，我们更应当保持一份清醒与定力，摆脱浮躁心态的束{{9}}，在深度阅读中重新找回思考的乐{{10}}。",
+        blanks: [
+          { index: 1, char: "观", word: "走马观花", pinyin: "zǒu mǎ guān huā", meaning: "cưỡi ngựa xem hoa, xem qua loa đại khái" },
+          { index: 2, char: "质", word: "本质", pinyin: "běn zhì", meaning: "bản chất" },
+          { index: 3, char: "至", word: "甚至", pinyin: "shèn zhì", meaning: "thậm chí" },
+          { index: 4, char: "磨", word: "琢磨", pinyin: "zuó mo", meaning: "nghiền ngẫm, suy nghĩ kỹ" },
+          { index: 5, char: "话", word: "对话", pinyin: "duì huà", meaning: "đối thoại" },
+          { index: 6, char: "默", word: "潜移默化", pinyin: "qián yí mò huà", meaning: "mưa dầm thấm lâu, ảnh hưởng âm thầm" },
+          { index: 7, char: "夕", word: "一朝一夕", pinyin: "yī zhāo yī xī", meaning: "một sớm một chiều" },
+          { index: 8, char: "嚣", word: "喧嚣", pinyin: "xuān xiāo", meaning: "ồn ào, huyên náo" },
+          { index: 9, char: "缚", word: "束缚", pinyin: "shù fù", meaning: "sự trói buộc, ràng buộc" },
+          { index: 10, char: "趣", word: "乐趣", pinyin: "lè qù", meaning: "niềm vui, hứng thú" }
+        ]
+      },
+      {
+        title: "古城保护与现代发展",
+        level: "HSK 7–9",
+        topic: "Kiến trúc cổ & Đô thị hóa",
+        passage: "每一座历经沧{{1}}的古城，都承载着几代人的集体记忆与文化底{{2}}。然而，在城市化浪潮席卷而来的背景下，如何在推进现代化建设的同时妥善保护历史遗{{3}}，成了摆在决策者面前一道棘手的难{{4}}。\n部分地区为了追求短期经济效益，盲目大拆大建，结果不仅毁掉了不可再{{5}}的古建筑群，还让原本独具特色的街巷变得千篇一{{6}}。相反，一些城市在规划时反复权{{7}}利弊，既修缮了斑驳的砖瓦，又巧妙融入现代生活设施，使老街区重新焕{{8}}出生机。\n事实证明，传统与现代并非水火不{{9}}。唯有秉持敬畏之心，遵循历史脉络因地制{{10}}，古城才能在时代变迁中延续其独特的生命力。",
+        blanks: [
+          { index: 1, char: "桑", word: "沧桑", pinyin: "cāng sāng", meaning: "tang thương, thăng trầm biến đổi" },
+          { index: 2, char: "蕴", word: "文化底蕴", pinyin: "wén huà dǐ yùn", meaning: "nền tảng/chiều sâu văn hóa" },
+          { index: 3, char: "迹", word: "历史遗迹", pinyin: "lì shǐ yí jì", meaning: "di tích lịch sử" },
+          { index: 4, char: "题", word: "难题", pinyin: "nán tí", meaning: "bài toán khó, nan đề" },
+          { index: 5, char: "生", word: "不可再生", pinyin: "bù kě zài shēng", meaning: "không thể tái sinh" },
+          { index: 6, char: "律", word: "千篇一律", pinyin: "qiān piān yī lǜ", meaning: "rập khuôn, đơn điệu giống hệt nhau" },
+          { index: 7, char: "衡", word: "权衡利弊", pinyin: "quán héng lì bì", meaning: "cân nhắc thiệt hơn, đắn đo lợi hại" },
+          { index: 8, char: "发", word: "焕发", pinyin: "huàn fā", meaning: "bừng sáng, khơi dậy sức sống mới" },
+          { index: 9, char: "容", word: "水火不容", pinyin: "shuǐ huǒ bù róng", meaning: "như nước với lửa, không đội trời chung" },
+          { index: 10, char: "宜", word: "因地制宜", pinyin: "yīn dì zhì yí", meaning: "tùy điều kiện từng nơi mà áp dụng phù hợp" }
+        ]
+      },
+      {
+        title: "人际交往中的分寸感",
+        level: "HSK 6–8",
+        topic: "Tâm lý & Giao tiếp xã hội",
+        passage: "良好的人际关系，往往建立在恰如其{{1}}的分寸感之上。生活中，有些人自以为性格豪{{2}}直率，说话从不顾及他人感受，常常在不经意间刺伤对方；而另一些人则过于拘{{3}}，哪怕面对合理诉求也不敢坦诚表{{4}}。\n其实，真正的成熟在于懂得拿捏距{{5}}。对长辈或初次结识的伙伴，保持谦逊有礼，避免唐突打{{6}}隐私；即便是关系亲密的朋友，也应尊重彼此的独立空间，切忌以“为你好”为名强加干{{7}}。\n学会换位思{{8}}，既不过度迎合而委屈自己，也不因一时冲动而口不择{{9}}。只有守住这道无形的边界，人与人之间的信任才能长久维{{10}}下去。",
+        blanks: [
+          { index: 1, char: "分", word: "恰如其分", pinyin: "qià rú qí fèn", meaning: "vừa vặn, đúng mực" },
+          { index: 2, char: "爽", word: "豪爽", pinyin: "háo shuǎng", meaning: "hào sảng, thẳng thắn phóng khoáng" },
+          { index: 3, char: "谨", word: "拘谨", pinyin: "jū jǐn", meaning: "câu nệ, rụt rè, không tự nhiên" },
+          { index: 4, char: "达", word: "表达", pinyin: "biǎo dá", meaning: "biểu đạt, bày tỏ" },
+          { index: 5, char: "离", word: "距离", pinyin: "jù lí", meaning: "khoảng cách" },
+          { index: 6, char: "探", word: "打探", pinyin: "dǎ tàn", meaning: "dò hỏi, thăm dò" },
+          { index: 7, char: "涉", word: "干涉", pinyin: "gān shè", meaning: "can thiệp" },
+          { index: 8, char: "考", word: "换位思考", pinyin: "huàn wèi sī kǎo", meaning: "đặt mình vào vị trí người khác để suy nghĩ" },
+          { index: 9, char: "言", word: "口不择言", pinyin: "kǒu bù zé yán", meaning: "nói năng bừa bãi, không suy nghĩ" },
+          { index: 10, char: "系", word: "维系", pinyin: "wéi xì", meaning: "duy trì, gắn kết" }
+        ]
+      },
+      {
+        title: "人工智能与创造力的边界",
+        level: "HSK 7–9",
+        topic: "Công nghệ & Sáng tạo",
+        passage: "近年来，生成式人工智能迅猛崛起，从撰写文案到绘制插画，其效率之高令人叹为{{1}}止。面对这股势不可{{2}}的技术洪流，不少人开始担忧人类的许多职业将被彻底取{{3}}。\n然而，若冷静审视便会发现，算法擅长的是基于海量数据的归纳与重组，却难以真正体会人类独有的情感共{{4}}。在面对复杂多变的现实困境时，机器往往只能按既定逻辑推演，而人类却能在绝境中迸{{5}}出打破常规的灵感。\n与其对新技术一味抵{{6}}或盲目焦虑，不如主动学习如何与之协作。将重复繁琐的事务交由工具处理，把精力投入更具价值的审美判断与伦理思{{7}}中，方能在时代浪潮里立于不{{8}}之地。归根结{{9}}，技术始终只是延伸人类能力的杠杆，真正决定方向的，仍是屏幕背后的思{{10}}者。",
+        blanks: [
+          { index: 1, char: "观", word: "叹为观止", pinyin: "tàn wéi guān zhǐ", meaning: "khen ngợi hết lời, tuyệt diệu đến mức không gì sánh bằng" },
+          { index: 2, char: "挡", word: "势不可挡", pinyin: "shì bù kě dǎng", meaning: "thế như chẻ tre, không gì cản nổi" },
+          { index: 3, char: "代", word: "取代", pinyin: "qǔ dài", meaning: "thay thế" },
+          { index: 4, char: "鸣", word: "共鸣", pinyin: "gòng míng", meaning: "sự đồng cảm, cộng hưởng" },
+          { index: 5, char: "发", word: "迸发", pinyin: "bèng fā", meaning: "bùng phát, tuôn trào" },
+          { index: 6, char: "制", word: "抵制", pinyin: "dǐ zhì", meaning: "tẩy chay, chống lại" },
+          { index: 7, char: "辨", word: "思辨", pinyin: "sī biàn", meaning: "tư biện, suy luận phản biện" },
+          { index: 8, char: "败", word: "立于不败之地", pinyin: "lì yú bù bài zhī dì", meaning: "đứng ở thế bất bại" },
+          { index: 9, char: "底", word: "归根结底", pinyin: "guī gēn jié dǐ", meaning: "xét cho cùng, tóm lại" },
+          { index: 10, char: "考", word: "思考者", pinyin: "sī kǎo zhě", meaning: "người tư duy, nhà suy tưởng" }
+        ]
+      }
+    ];
+
+    const SAMPLE_CUSTOM_DEMO = {
+      title: "破旧立新，方得成长",
+      level: "Theo danh sách mẫu",
+      topic: "Tổng hợp 8 từ vựng đầu vào",
+      passage: "在瞬息万变的职场中，如果仍抱着过时的经验不放，他的做法简直无异于刻{{1}}求剑。想要真正适应环境变化，除了主动学习新技能，更需要在日常观察中潜移{{2}}化地更新认知。\n与团队沟通时，有些人习惯表达得较为含{{3}}，不愿直接点破问题；但过度顾虑反而会成为效率的束{{4}}。合作过程中难免会有观点上的{{5}}碰，关键在于把分歧转化为创新的动力，让团队在讨论中迸{{6}}出更具建设性的方案。\n面对重大抉择前，管理者必须反复斟{{7}}每一个细节，全面权衡利{{8}}，才能做出经得起时间检验的决定。",
+      blanks: [
+        { index: 1, char: "舟", word: "刻舟求剑", sourceInput: "刻舟求剑", pinyin: "kè zhōu qiú jiàn", meaning: "khắc thuyền tìm kiếm; bảo thủ, máy móc" },
+        { index: 2, char: "默", word: "潜移默化", sourceInput: "潜移默化", pinyin: "qián yí mò huà", meaning: "mưa dầm thấm lâu, ảnh hưởng âm thầm" },
+        { index: 3, char: "蓄", word: "含蓄", sourceInput: "含蓄", pinyin: "hán xù", meaning: "hàm súc, kín đáo, ý nhị" },
+        { index: 4, char: "缚", word: "束缚", sourceInput: "束缚", pinyin: "shù fù", meaning: "sự trói buộc, ràng buộc" },
+        { index: 5, char: "磕", word: "磕碰", sourceInput: "磕", pinyin: "kē pèng", meaning: "va chạm, xích mích nhẹ (từ đơn 磕 -> cụm 磕碰)" },
+        { index: 6, char: "发", word: "迸发", sourceInput: "迸发", pinyin: "bèng fā", meaning: "bùng phát, tuôn trào" },
+        { index: 7, char: "酌", word: "斟酌", sourceInput: "斟酌", pinyin: "zhēn zhuó", meaning: "cân nhắc, xem xét kỹ lưỡng" },
+        { index: 8, char: "弊", word: "权衡利弊", sourceInput: "权衡利弊", pinyin: "quán héng lì bì", meaning: "cân nhắc thiệt hơn, đắn đo lợi hại" }
+      ]
+    };
+
+    const CLOZE_RESPONSE_SCHEMA = {
+      type: "OBJECT",
+      properties: {
+        title: { type: "STRING" },
+        level: { type: "STRING" },
+        topic: { type: "STRING" },
+        fullPassage: { type: "STRING" },
+        items: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              word: { type: "STRING" },
+              char: { type: "STRING" },
+              sourceInput: { type: "STRING" },
+              pinyin: { type: "STRING" },
+              meaning: { type: "STRING" }
+            },
+            required: ["word", "char", "pinyin", "meaning"]
+          }
+        }
+      },
+      required: ["title", "level", "topic", "fullPassage", "items"]
+    };
+
+    let c_currentExercise = null;
+    let c_isAnswerRevealed = false;
+    let c_lastBuiltinIdx = -1;
+    let c_fontStep = 1;
+    const FONT_CLASSES = ["text-base", "text-lg", "text-xl", "text-2xl"];
+
+    const c_homeView = document.getElementById("c_homeView");
+    const c_loadingView = document.getElementById("c_loadingView");
+    const c_exerciseView = document.getElementById("c_exerciseView");
+    const c_vocabInput = document.getElementById("c_vocabInput");
+    const c_vocabCountSummary = document.getElementById("c_vocabCountSummary");
+    const c_homeErrorBox = document.getElementById("c_homeErrorBox");
+    const c_exerciseErrorBox = document.getElementById("c_exerciseErrorBox");
+    const c_loadingTitle = document.getElementById("c_loadingTitle");
+    const c_loadingSubtitle = document.getElementById("c_loadingSubtitle");
+    const c_modeBadge = document.getElementById("c_modeBadge");
+    const c_levelBadge = document.getElementById("c_levelBadge");
+    const c_sourceOriginBadge = document.getElementById("c_sourceOriginBadge");
+    const c_passageTitle = document.getElementById("c_passageTitle");
+    const c_blankCountBadge = document.getElementById("c_blankCountBadge");
+    const c_passageContainer = document.getElementById("c_passageContainer");
+    const c_toggleAnswerBtn = document.getElementById("c_toggleAnswerBtn");
+    const c_regenerateSameListBtn = document.getElementById("c_regenerateSameListBtn");
+    const c_answerSheet = document.getElementById("c_answerSheet");
+    const c_quickAnswerGrid = document.getElementById("c_quickAnswerGrid");
+    const c_detailedAnswerList = document.getElementById("c_detailedAnswerList");
+
+    function c_parseVocabList(raw) {
+      const tokens = raw.split(/[，,、;；\r\n\t\s]+/).map(t => t.trim()).filter(Boolean);
+      const seen = new Set();
+      const result = [];
+      for (const token of tokens) {
+        const cleaned = token.replace(/^[\d.\-()（）【】[\]「」『』""''：:]+|[\d.\-()（）【】[\]「」『』""''：:]+$/g, "").trim();
+        if (!cleaned || !/[\u4e00-\u9fff]/.test(cleaned)) continue;
+        if (!seen.has(cleaned)) {
+          seen.add(cleaned);
+          result.push(cleaned);
+        }
+      }
+      return result;
+    }
+
+    const c_batchSizeSelect = document.getElementById("c_batchSizeSelect");
+    const c_batchNavBar = document.getElementById("c_batchNavBar");
+    const c_batchProgressLabel = document.getElementById("c_batchProgressLabel");
+    const c_prevBatchBtn = document.getElementById("c_prevBatchBtn");
+    const c_nextBatchBtn = document.getElementById("c_nextBatchBtn");
+    const c_bottomNextBatchBtn = document.getElementById("c_bottomNextBatchBtn");
+    const c_batchJumpSelect = document.getElementById("c_batchJumpSelect");
+
+    let c_batchAllWords = [];
+    let c_batchSize = 20;
+    let c_batchIndex = 0;
+    const c_batchCache = new Map(); // partIndex -> { origin, data }
+
+    function c_updateVocabSummary() {
+      const words = c_parseVocabList(c_vocabInput.value);
+      const batchSz = parseInt(c_batchSizeSelect.value, 10) || 20;
+      if (words.length === 0) {
+        c_vocabCountSummary.textContent = "Chưa nhập từ nào";
+        c_vocabCountSummary.className = "text-slate-500";
+      } else {
+        const singleCount = words.filter(w => [...w].length === 1).length;
+        const extra = singleCount > 0 ? ` • ${singleCount} chữ đơn` : "";
+        const totalParts = Math.ceil(words.length / batchSz);
+        const partInfo = totalParts > 1
+          ? ` → Tự chia ${totalParts} phần (${batchSz} từ/bài) để AI viết văn mạch lạc`
+          : "";
+        c_vocabCountSummary.textContent = `Nhận diện ${words.length} từ${extra}${partInfo}`;
+        c_vocabCountSummary.className = "text-emerald-700 font-medium";
+      }
+      c_homeErrorBox.classList.add("hidden");
+    }
+
+    function c_showView(viewName) {
+      c_homeView.classList.toggle("hidden", viewName !== "home");
+      c_loadingView.classList.toggle("hidden", viewName !== "loading");
+      c_exerciseView.classList.toggle("hidden", viewName !== "exercise");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function c_showError(box, msg) {
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function buildClozeFromFullPassage(data, maxBlanks = null) {
+      const fullPassage = String(data?.fullPassage || "").trim();
+      const rawItems = Array.isArray(data?.items) ? data.items : [];
+      if (!fullPassage || rawItems.length === 0) {
+        throw new Error("Dữ liệu AI trả về thiếu đoạn văn hoặc danh sách từ cần đục lỗ.");
+      }
+
+      const occupied = [];
+      const isFree = (s, e) => occupied.every(([os, oe]) => e <= os || s >= oe);
+      const matched = [];
+
+      for (const item of rawItems) {
+        const word = String(item?.word || "").trim();
+        const sourceInput = String(item?.sourceInput || "").trim();
+        if (!word) continue;
+
+        const wordChars = [...word];
+        if (wordChars.length < 2) continue;
+
+        let targetChar = [...String(item?.char || "").trim()][0] || "";
+        if (sourceInput && [...sourceInput].length === 1 && word.includes(sourceInput)) {
+          targetChar = sourceInput;
+        }
+        let charPos = targetChar ? word.indexOf(targetChar) : -1;
+        if (charPos === -1) {
+          const fallbackIdx = wordChars.length >= 2 ? 1 : 0;
+          targetChar = wordChars[fallbackIdx];
+          charPos = word.indexOf(targetChar);
+        }
+        if (charPos === -1 || !targetChar) continue;
+
+        let searchFrom = 0;
+        let foundStart = -1;
+        while (searchFrom < fullPassage.length) {
+          const idx = fullPassage.indexOf(word, searchFrom);
+          if (idx === -1) break;
+          if (isFree(idx, idx + word.length)) {
+            foundStart = idx;
+            break;
+          }
+          searchFrom = idx + 1;
+        }
+        if (foundStart === -1) continue;
+
+        occupied.push([foundStart, foundStart + word.length]);
+        matched.push({
+          charOffset: foundStart + charPos,
+          charLen: targetChar.length,
+          char: targetChar,
+          word,
+          sourceInput,
+          pinyin: String(item?.pinyin || "").trim(),
+          meaning: String(item?.meaning || "").trim()
+        });
+      }
+
+      if (matched.length === 0) {
+        throw new Error("Không khớp được từ cần đục lỗ trong đoạn văn AI vừa viết. Vui lòng thử tạo lại.");
+      }
+
+      matched.sort((a, b) => a.charOffset - b.charOffset);
+      const finalMatched = maxBlanks ? matched.slice(0, maxBlanks) : matched;
+
+      let passage = "";
+      let cursor = 0;
+      const blanks = finalMatched.map((m, i) => {
+        const index = i + 1;
+        passage += fullPassage.slice(cursor, m.charOffset) + `{{${index}}}`;
+        cursor = m.charOffset + m.charLen;
+        return {
+          index,
+          char: m.char,
+          word: m.word,
+          sourceInput: m.sourceInput,
+          pinyin: m.pinyin,
+          meaning: m.meaning
+        };
+      });
+      passage += fullPassage.slice(cursor);
+
+      return {
+        title: String(data.title || "短文填空练习").trim(),
+        level: String(data.level || "HSK 6–9").trim(),
+        topic: String(data.topic || "Luyện đọc hiểu").trim(),
+        passage,
+        blanks
+      };
+    }
+
+    async function c_generateRandomExercise() {
+      c_homeErrorBox.classList.add("hidden");
+      c_exerciseErrorBox.classList.add("hidden");
+      if (!hasAnyAIProvider()) {
+        let idx = Math.floor(Math.random() * BUILTIN_RANDOM_PASSAGES.length);
+        if (BUILTIN_RANDOM_PASSAGES.length > 1 && idx === c_lastBuiltinIdx) {
+          idx = (idx + 1) % BUILTIN_RANDOM_PASSAGES.length;
+        }
+        c_lastBuiltinIdx = idx;
+        c_currentExercise = {
+          mode: "random",
+          origin: "builtin",
+          data: BUILTIN_RANDOM_PASSAGES[idx],
+          sourceWords: []
+        };
+        c_renderExercise();
+        return;
+      }
+
+      const randomTopics = [
+        "văn hóa truyền thống và đời sống hiện đại",
+        "tâm lý học hành vi và thói quen con người",
+        "khoa học công nghệ và đạo đức xã hội",
+        "lịch sử, di sản và bản sắc địa phương",
+        "giáo dục, tự học và tư duy phản biện",
+        "môi trường sinh thái và phát triển bền vững",
+        "nghệ thuật, thẩm mỹ và văn học",
+        "kinh tế tiêu dùng và lối sống tối giản"
+      ];
+      const chosenTopic = randomTopics[Math.floor(Math.random() * randomTopics.length)];
+      const chosenLevel = ["HSK 6", "HSK 7–8", "HSK 7–9"][Math.floor(Math.random() * 3)];
+
+      c_loadingTitle.textContent = "AI đang tạo đề đục lỗ ngẫu nhiên (10 lỗ)...";
+      c_loadingSubtitle.textContent = `Chủ đề: ${chosenTopic} • Độ khó: ${chosenLevel}`;
+      c_showView("loading");
+
+      const prompt = `Bạn là chuyên gia ra đề thi tiếng Trung cao cấp (dạng "填写恰当的汉字" như đề HSG Quốc gia / HSK 6-9).
+Hãy viết MỘT bài văn tiếng Trung HOÀN CHỈNH, KHÔNG ĐỤC LỖ (khoảng 220–320 chữ Hán, chia 2–3 đoạn cách nhau bằng \\n) về chủ đề: "${chosenTopic}", độ khó ${chosenLevel}.
+
+Sau đó chọn ĐÚNG 10 từ/thành ngữ xuất hiện NGUYÊN VĂN trong bài văn đó (mỗi từ dài từ 2 đến 4 chữ Hán, thuộc nhóm từ ghép song âm tiết, thành ngữ 4 chữ, hoặc hư từ/liên từ cố định như 潜移默化, 文化底蕴, 乃至, 束缚...) và chỉ định ĐÚNG 1 CHỮ HÁN bên trong mỗi từ để hệ thống tự đục lỗ.
+
+YÊU CẦU BẮT BUỘC:
+- "fullPassage": văn bản tiếng Trung đầy đủ, KHÔNG chứa ô trống hay ký hiệu {{}}. Dùng dấu ngoặc kép tiếng Trung “” thay vì ".
+- "items": đúng 10 phần tử. Mỗi "word" PHẢI có ít nhất 2 chữ Hán và xuất hiện NGUYÊN VĂN trong "fullPassage".
+- "char": ĐÚNG 1 CHỮ HÁN nằm bên trong "word", sao cho khi bỏ chữ đó đi thì các chữ còn lại của "word" + ngữ cảnh giúp người đọc đoán ra duy nhất chữ đó.`;
+
+      try {
+        const raw = await callGeminiStructured(prompt, CLOZE_RESPONSE_SCHEMA, 0.85, (label) => {
+          c_loadingSubtitle.textContent = `Đang gọi: ${label} • ${chosenLevel}`;
+        });
+        const built = buildClozeFromFullPassage(raw, 10);
+        c_currentExercise = {
+          mode: "random",
+          origin: "ai",
+          data: built,
+          sourceWords: []
+        };
+        c_renderExercise();
+      } catch (err) {
+        c_showView(c_currentExercise ? "exercise" : "home");
+        c_showError(c_currentExercise ? c_exerciseErrorBox : c_homeErrorBox, `Không thể tạo đề bằng AI: ${err.message}`);
+      }
+    }
+
+    function c_updateBatchNavUI() {
+      const isMulti = c_currentExercise?.mode === "custom" && c_batchAllWords.length > c_batchSize;
+      c_batchNavBar.classList.toggle("hidden", !isMulti);
+      if (!isMulti) {
+        c_bottomNextBatchBtn.classList.add("hidden");
+        return;
+      }
+
+      const totalParts = Math.ceil(c_batchAllWords.length / c_batchSize);
+      const startNum = c_batchIndex * c_batchSize + 1;
+      const endNum = Math.min((c_batchIndex + 1) * c_batchSize, c_batchAllWords.length);
+      c_batchProgressLabel.textContent = `Phần ${c_batchIndex + 1} / ${totalParts} • Từ ${startNum}–${endNum} / ${c_batchAllWords.length}`;
+
+      c_prevBatchBtn.disabled = c_batchIndex <= 0;
+      const hasNext = c_batchIndex < totalParts - 1;
+      c_nextBatchBtn.disabled = !hasNext;
+      c_bottomNextBatchBtn.classList.toggle("hidden", !hasNext);
+      if (hasNext) {
+        const nStart = (c_batchIndex + 1) * c_batchSize + 1;
+        const nEnd = Math.min((c_batchIndex + 2) * c_batchSize, c_batchAllWords.length);
+        c_bottomNextBatchBtn.textContent = `Phần ${c_batchIndex + 2}/${totalParts} (Từ ${nStart}–${nEnd}) →`;
+      }
+
+      c_batchJumpSelect.innerHTML = Array.from({ length: totalParts }, (_, i) => {
+        const s = i * c_batchSize + 1;
+        const e = Math.min((i + 1) * c_batchSize, c_batchAllWords.length);
+        const doneMark = c_batchCache.has(i) ? "✓ " : "";
+        const sel = i === c_batchIndex ? " selected" : "";
+        return `<option value="${i}"${sel}>${doneMark}Phần ${i + 1} (${s}–${e})</option>`;
+      }).join("");
+    }
+
+    async function c_generateCustomExercise(partIndex = 0, forceRegenerate = false, keepExistingList = false) {
+      c_homeErrorBox.classList.add("hidden");
+      c_exerciseErrorBox.classList.add("hidden");
+
+      if (!keepExistingList) {
+        const parsedAll = c_parseVocabList(c_vocabInput.value);
+        if (parsedAll.length === 0) {
+          c_showError(c_homeErrorBox, "Vui lòng nhập ít nhất 1 từ vựng tiếng Trung vào khung trước khi tạo bài.");
+          return;
+        }
+        const chosenSize = parseInt(c_batchSizeSelect.value, 10) || 20;
+        const isSameList =
+          parsedAll.length === c_batchAllWords.length &&
+          chosenSize === c_batchSize &&
+          parsedAll.every((w, i) => w === c_batchAllWords[i]);
+        if (!isSameList) {
+          c_batchAllWords = parsedAll;
+          c_batchSize = chosenSize;
+          c_batchCache.clear();
+        }
+      }
+
+      if (c_batchAllWords.length === 0) return;
+
+      const totalParts = Math.ceil(c_batchAllWords.length / c_batchSize);
+      const safeIdx = Math.max(0, Math.min(partIndex, totalParts - 1));
+      c_batchIndex = safeIdx;
+
+      const startIdx = safeIdx * c_batchSize;
+      const words = c_batchAllWords.slice(startIdx, startIdx + c_batchSize);
+
+      // Instant return if this part was already generated in the current session
+      if (!forceRegenerate && c_batchCache.has(safeIdx)) {
+        const cached = c_batchCache.get(safeIdx);
+        c_currentExercise = {
+          mode: "custom",
+          origin: cached.origin,
+          data: cached.data,
+          sourceWords: words
+        };
+        c_renderExercise();
+        return;
+      }
+
+      const sampleWords = c_parseVocabList(SAMPLE_CLOZE_LIST_TEXT);
+      const isExactSample = c_batchAllWords.length === sampleWords.length && c_batchAllWords.every((w, i) => w === sampleWords[i]);
+
+      if (!hasAnyAIProvider()) {
+        if (isExactSample) {
+          c_currentExercise = {
+            mode: "custom",
+            origin: "builtin",
+            data: SAMPLE_CUSTOM_DEMO,
+            sourceWords: words
+          };
+          c_renderExercise();
+          return;
+        }
+        hub_apiDrawer.classList.remove("hidden");
+        c_showError(
+          c_homeErrorBox,
+          "Để AI viết đoạn văn đục lỗ theo danh sách từ riêng của bạn, hãy dán API Key vào mục \"Cài đặt AI API\" phía trên (hoặc bấm \"Dán mẫu thử (8 từ)\" để xem thử ngay)."
+        );
+        return;
+      }
+
+      const partTag = totalParts > 1 ? ` (Phần ${safeIdx + 1}/${totalParts}: từ ${startIdx + 1}–${startIdx + words.length})` : "";
+      c_loadingTitle.textContent = `AI đang viết bài bao quát ${words.length} từ${partTag}...`;
+      c_loadingSubtitle.textContent = "Đang lồng ghép toàn bộ từ vào ngữ cảnh tự nhiên và giữ nguyên phần từ gốc để đoán";
+      c_showView("loading");
+
+      const prompt = `Bạn là giáo viên tiếng Trung cao cấp chuyên soạn bài tập "填写恰当的汉字" giúp học viên ôn nhớ từ vựng sâu.
+Danh sách từ vựng đầu vào (${words.length} từ):
+${words.map((w, i) => `${i + 1}. ${w}`).join("\n")}
+
+YÊU CẦU BẮT BUỘC:
+1. Viết MỘT bài văn tiếng Trung HOÀN CHỈNH, KHÔNG ĐỤC LỖ ("fullPassage", chia 2–4 đoạn mạch lạc cách nhau bằng \\n) sử dụng NGUYÊN VĂN TẤT CẢ ${words.length} từ trong danh sách trên. Dùng dấu ngoặc kép tiếng Trung “” thay vì ".
+2. TUYỆT ĐỐI KHÔNG liệt kê các từ thành chuỗi ngăn cách bằng dấu 、 hay dấu phẩy như từ điển; MỖI TỪ phải xuất hiện tự nhiên trong một câu văn có nghĩa hoàn chỉnh như đề đọc hiểu HSK 6–9.
+3. Trong mảng "items" (gồm đúng ${words.length} phần tử, ứng với từng từ đầu vào):
+   - Nếu từ đầu vào có 2 chữ Hán trở lên (ví dụ: 刻舟求剑, 梗概, 聚焦): đặt "word" và "sourceInput" đúng bằng từ đó, và chọn "char" là ĐÚNG 1 CHỮ HÁN quan trọng bên trong từ đó (ví dụ: word="刻舟求剑", char="舟"; word="梗概", char="概"). Hệ thống sẽ tự đục đúng 1 chữ đó và GIỮ NGUYÊN các chữ còn lại để người học đoán.
+   - Nếu từ đầu vào CHỈ CÓ 1 CHỮ HÁN ĐƠN LẺ (ví dụ: 磕): hãy tự chọn một từ ghép 2–4 chữ tự nhiên có chứa chữ đó (ví dụ: 磕碰 hoặc 磕头), đưa từ ghép đó vào "fullPassage", đặt "word"="磕碰", "sourceInput"="磕", và "char"="磕". Hệ thống sẽ đục đúng chữ 磕 và giữ lại chữ 碰 để người học đoán.
+4. MỌI giá trị "word" trong "items" PHẢI có ít nhất 2 chữ Hán và PHẢI xuất hiện chính xác từng chữ trong "fullPassage".`;
+
+      try {
+        const raw = await callGeminiStructured(prompt, CLOZE_RESPONSE_SCHEMA, 0.7, (label) => {
+          c_loadingSubtitle.textContent = `Đang gọi: ${label} • ${words.length} từ${partTag}`;
+        });
+        const built = buildClozeFromFullPassage(raw, null);
+        built.level = totalParts > 1
+          ? `Phần ${safeIdx + 1}/${totalParts} (${built.blanks.length}/${words.length} từ)`
+          : `Theo danh sách (${built.blanks.length}/${words.length} từ)`;
+        c_batchCache.set(safeIdx, { origin: "ai", data: built });
+        c_currentExercise = {
+          mode: "custom",
+          origin: "ai",
+          data: built,
+          sourceWords: words
+        };
+        c_renderExercise();
+      } catch (err) {
+        c_showView(c_currentExercise ? "exercise" : "home");
+        c_showError(c_currentExercise ? c_exerciseErrorBox : c_homeErrorBox, `Không thể tạo bài từ danh sách bằng AI: ${err.message}`);
+      }
+    }
+
+    function highlightBlankInWord(word, char) {
+      if (!word) return escapeHTML(char);
+      const idx = word.indexOf(char);
+      if (idx === -1) return escapeHTML(word);
+      const before = escapeHTML(word.slice(0, idx));
+      const target = escapeHTML(word.slice(idx, idx + char.length));
+      const after = escapeHTML(word.slice(idx + char.length));
+      return `${before}<span class="text-emerald-700 font-bold underline decoration-emerald-400 decoration-2 underline-offset-4">${target}</span>${after}`;
+    }
+
+    function c_renderPassageHTML() {
+      const { passage, blanks } = c_currentExercise.data;
+      const blankMap = new Map(blanks.map(b => [b.index, b]));
+      const paragraphs = passage.split(/\n+/).map(p => p.trim()).filter(Boolean);
+
+      c_passageContainer.className = `px-5 sm:px-8 py-6 sm:py-7 hanzi-passage text-slate-900 space-y-4 ${FONT_CLASSES[c_fontStep]}`;
+      c_passageContainer.innerHTML = "";
+
+      for (const para of paragraphs) {
+        const pEl = document.createElement("p");
+        pEl.className = "indent-8";
+        const safePara = escapeHTML(para);
+        pEl.innerHTML = safePara.replace(/\{\{(\d+)\}\}/g, (_, numStr) => {
+          const num = Number(numStr);
+          const item = blankMap.get(num);
+          if (c_isAnswerRevealed && item) {
+            return `<span class="blank-slot"><span class="blank-num">(${num})</span><span class="blank-line revealed">${escapeHTML(item.char)}</span></span>`;
+          }
+          return `<span class="blank-slot"><span class="blank-num">(${num})</span><span class="blank-line">&nbsp;</span></span>`;
+        });
+        c_passageContainer.appendChild(pEl);
+      }
+    }
+
+    function c_renderAnswerSheet() {
+      const { blanks } = c_currentExercise.data;
+      c_quickAnswerGrid.innerHTML = "";
+      c_detailedAnswerList.innerHTML = "";
+
+      blanks.forEach(item => {
+        const cell = document.createElement("div");
+        cell.className = "rounded-lg border border-emerald-200 bg-emerald-50/60 px-2 py-1.5 text-center";
+        cell.innerHTML = `
+          <div class="text-[10px] font-semibold text-slate-500">(${item.index})</div>
+          <div class="text-base font-bold text-emerald-800 hanzi-font">${escapeHTML(item.char)}</div>
+        `;
+        c_quickAnswerGrid.appendChild(cell);
+
+        const row = document.createElement("div");
+        row.className = "px-5 py-3 flex flex-wrap items-baseline justify-between gap-2 text-sm";
+        const sourceTag =
+          item.sourceInput && item.sourceInput !== item.word
+            ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 ml-1.5">Từ gốc: <span class="hanzi-font font-semibold">${escapeHTML(item.sourceInput)}</span></span>`
+            : "";
+
+        row.innerHTML = `
+          <div class="flex flex-wrap items-baseline gap-2">
+            <span class="text-xs font-bold text-slate-400 w-7 shrink-0">(${item.index})</span>
+            <span class="text-lg font-bold text-emerald-700 hanzi-font">${escapeHTML(item.char)}</span>
+            <span class="text-slate-300">→</span>
+            <span class="text-base font-semibold text-slate-900 hanzi-font">${highlightBlankInWord(item.word, item.char)}</span>
+            <span class="text-xs text-slate-500">(${escapeHTML(item.pinyin)})</span>
+            ${sourceTag}
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600 pl-9 sm:pl-0">${escapeHTML(item.meaning)}</div>
+        `;
+        c_detailedAnswerList.appendChild(row);
+      });
+    }
+
+    function c_renderExercise() {
+      c_isAnswerRevealed = false;
+      const { mode, origin, data } = c_currentExercise;
+
+      c_modeBadge.textContent = mode === "random" ? "Trả từ tự do" : "Danh sách của bạn";
+      c_modeBadge.className =
+        mode === "random"
+          ? "text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-700 text-slate-100"
+          : "text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-600 text-white";
+
+      c_levelBadge.textContent = data.level || "HSK 6–9";
+      c_sourceOriginBadge.textContent = origin === "ai" ? (lastUsedModelLabel || "AI vừa tạo mới") : "Đề mẫu có sẵn";
+      c_passageTitle.textContent = data.title;
+      c_blankCountBadge.textContent = `${data.blanks.length} ô trống`;
+
+      c_regenerateSameListBtn.classList.toggle("hidden", mode !== "custom");
+      c_answerSheet.classList.add("hidden");
+      c_toggleAnswerBtn.textContent = "Hiện đáp án";
+      c_toggleAnswerBtn.className =
+        "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-xs";
+
+      c_updateBatchNavUI();
+      c_renderPassageHTML();
+      c_renderAnswerSheet();
+      c_showView("exercise");
+    }
+
+    function c_handleToggleAnswer() {
+      if (!c_currentExercise) return;
+      c_isAnswerRevealed = !c_isAnswerRevealed;
+      c_renderPassageHTML();
+      c_answerSheet.classList.toggle("hidden", !c_isAnswerRevealed);
+
+      if (c_isAnswerRevealed) {
+        c_toggleAnswerBtn.textContent = "Ẩn đáp án";
+        c_toggleAnswerBtn.className =
+          "px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm transition";
+      } else {
+        c_toggleAnswerBtn.textContent = "Hiện đáp án";
+        c_toggleAnswerBtn.className =
+          "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-xs";
+      }
+    }
+
+    c_vocabInput.addEventListener("input", () => {
+      safeSetStorage(STORAGE_KEY_CLOZE_DRAFT, c_vocabInput.value);
+      c_updateVocabSummary();
+    });
+    document.getElementById("c_loadSampleListBtn").addEventListener("click", () => {
+      c_vocabInput.value = SAMPLE_CLOZE_LIST_TEXT;
+      safeSetStorage(STORAGE_KEY_CLOZE_DRAFT, c_vocabInput.value);
+      c_updateVocabSummary();
+    });
+    document.getElementById("c_clearListBtn").addEventListener("click", () => {
+      c_vocabInput.value = "";
+      safeSetStorage(STORAGE_KEY_CLOZE_DRAFT, "");
+      c_updateVocabSummary();
+    });
+    document.getElementById("c_startRandomBtn").addEventListener("click", c_generateRandomExercise);
+    c_batchSizeSelect.addEventListener("change", c_updateVocabSummary);
+    document.getElementById("c_startCustomBtn").addEventListener("click", () => c_generateCustomExercise(0, false, false));
+    c_toggleAnswerBtn.addEventListener("click", c_handleToggleAnswer);
+    document.getElementById("c_nextRandomBtn").addEventListener("click", c_generateRandomExercise);
+    c_regenerateSameListBtn.addEventListener("click", () => {
+      if (c_currentExercise && c_batchAllWords.length > 0) {
+        c_generateCustomExercise(c_batchIndex, true, true);
+      }
+    });
+    c_prevBatchBtn.addEventListener("click", () => {
+      if (c_batchIndex > 0) c_generateCustomExercise(c_batchIndex - 1, false, true);
+    });
+    c_nextBatchBtn.addEventListener("click", () => {
+      const totalParts = Math.ceil(c_batchAllWords.length / c_batchSize);
+      if (c_batchIndex < totalParts - 1) c_generateCustomExercise(c_batchIndex + 1, false, true);
+    });
+    c_bottomNextBatchBtn.addEventListener("click", () => {
+      const totalParts = Math.ceil(c_batchAllWords.length / c_batchSize);
+      if (c_batchIndex < totalParts - 1) c_generateCustomExercise(c_batchIndex + 1, false, true);
+    });
+    c_batchJumpSelect.addEventListener("change", () => {
+      const target = parseInt(c_batchJumpSelect.value, 10);
+      if (!Number.isNaN(target)) c_generateCustomExercise(target, false, true);
+    });
+    document.getElementById("c_backToClozeMenuBtn").addEventListener("click", () => c_showView("home"));
+    document.getElementById("c_bottomClozeHomeBtn").addEventListener("click", () => c_showView("home"));
+
+    document.getElementById("c_fontDecBtn").addEventListener("click", () => {
+      if (c_fontStep > 0) {
+        c_fontStep--;
+        c_renderPassageHTML();
+      }
+    });
+    document.getElementById("c_fontIncBtn").addEventListener("click", () => {
+      if (c_fontStep < FONT_CLASSES.length - 1) {
+        c_fontStep++;
+        c_renderPassageHTML();
+      }
+    });
+
+    // =========================================================================
+    // INIT ALL SAVED DRAFTS & SHARED API KEY
+    // =========================================================================
+    loadProviders();
+    loadAiSelectionMode();
+    resetProviderForm();
+    syncManualModelDropdown();
+    updateModelModeUI();
+    updateApiIndicator();
+    renderProviderList();
+
+    const savedPinyinDraft = safeGetStorage(STORAGE_KEY_PINYIN_INPUT);
+    if (savedPinyinDraft) {
+      p_vocabInput.value = savedPinyinDraft;
+      p_savedBadge.classList.remove("hidden");
+    }
+    p_updateInputStatus();
+
+    const savedClozeDraft = safeGetStorage(STORAGE_KEY_CLOZE_DRAFT);
+    if (savedClozeDraft) c_vocabInput.value = savedClozeDraft;
+    c_updateVocabSummary();
+  </script>
+</body>
+</html>
